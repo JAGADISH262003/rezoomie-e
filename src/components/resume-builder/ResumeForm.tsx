@@ -7,8 +7,8 @@ import EducationForm from "./forms/EducationForm";
 import SkillsForm from "./forms/SkillsForm";
 import ProjectsForm from "./forms/ProjectsForm";
 import CertificationsForm from "./forms/CertificationsForm";
+import CustomSectionsForm from "./forms/CustomSectionsForm";
 import { User, Briefcase, GraduationCap, Star, FolderGit2, BadgeCheck, PlusCircle } from "lucide-react";
-import { Button } from "../ui/button";
 
 const formSections = [
     { id: 'personal', title: 'Personal Info', icon: User, component: PersonalInfoForm },
@@ -18,6 +18,7 @@ const formSections = [
     { id: 'skills', title: 'Skills', icon: Star, component: SkillsForm },
     { id: 'projects', title: 'Projects', icon: FolderGit2, component: ProjectsForm },
     { id: 'certifications', title: 'Certifications', icon: BadgeCheck, component: CertificationsForm },
+    { id: 'custom', title: 'Custom Sections', icon: PlusCircle, component: CustomSectionsForm },
 ];
 
 const ResumeForm = () => {
@@ -38,12 +39,6 @@ const ResumeForm = () => {
                     </AccordionItem>
                 ))}
             </Accordion>
-            <div className="mt-6">
-                <Button variant="outline" className="w-full">
-                    <PlusCircle className="mr-2" />
-                    Add Custom Section
-                </Button>
-            </div>
         </div>
     );
 };

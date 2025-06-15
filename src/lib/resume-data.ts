@@ -26,6 +26,12 @@ export const educationSchema = z.object({
   endDate: z.string().optional(),
 });
 
+export const customSectionSchema = z.object({
+  id: z.string().uuid(),
+  title: z.string().min(1, 'Section title is required'),
+  content: z.string().optional(),
+});
+
 export const resumeSchema = z.object({
   title: z.string().min(1, 'Resume title is required'),
   tags: z.string().optional(),
@@ -36,6 +42,7 @@ export const resumeSchema = z.object({
   skills: z.string().optional(),
   projects: z.array(z.object({ id: z.string().uuid(), name: z.string(), description: z.string() })),
   certifications: z.array(z.object({ id: z.string().uuid(), name: z.string(), source: z.string() })),
+  customSections: z.array(customSectionSchema).optional(),
 });
 
 export type Resume = z.infer<typeof resumeSchema>;
@@ -62,6 +69,7 @@ export const dummyResume: Resume = {
   skills: 'React, TypeScript, Node.js, Tailwind CSS, Figma',
   projects: [{ id: 'c3d4e5f6-a1b2-c3d4-e5f6-a1b2c3d4e5f6', name: 'Portfolio Website', description: 'My personal portfolio.' }],
   certifications: [{ id: 'd4e5f6a1-b2c3-d4e5-f6a1-b2c3d4e5f6a1', name: 'React Advanced', source: 'Certification Body' }],
+  customSections: [],
 };
 
 export const dummyResumes: Resume[] = [

@@ -51,7 +51,7 @@ const ResumeBuilder = () => {
             </ResizablePanel>
             <ResizableHandle withHandle className="print:hidden" />
             <ResizablePanel defaultSize={50} minSize={30}>
-                <div className="p-6 h-full bg-muted/20">
+                <div id="resume-preview-content" className="p-6 h-full bg-muted/20">
                     <LivePreview />
                 </div>
             </ResizablePanel>
