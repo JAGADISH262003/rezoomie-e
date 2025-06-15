@@ -32,7 +32,7 @@ const LivePreview = () => {
           </div>
       </div>
       
-      <div className="flex-1 bg-muted/40 p-4 rounded-lg border overflow-y-auto shadow-inner">
+      <div id="portfolio-preview-content" className="flex-1 bg-muted/40 p-4 rounded-lg border overflow-y-auto shadow-inner">
           <div className="max-w-4xl mx-auto bg-white text-black p-8 md:p-12 font-sans shadow-lg rounded-md">
             {intro && (
                 <section className="text-center mb-16">
