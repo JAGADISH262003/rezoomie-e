@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/use-toast';
 const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -42,6 +43,9 @@ const Auth = () => {
         email, 
         password,
         options: {
+            data: {
+                full_name: fullName,
+            },
             emailRedirectTo: `${window.location.origin}/`
         }
     });
@@ -98,6 +102,10 @@ const Auth = () => {
             </CardHeader>
             <CardContent>
               <form onSubmit={handleSignup} className="space-y-4">
+                <div className="space-y-2">
+                  <Label htmlFor="signup-full-name">Full Name</Label>
+                  <Input id="signup-full-name" type="text" placeholder="John Doe" required value={fullName} onChange={(e) => setFullName(e.target.value)} />
+                </div>
                 <div className="space-y-2">
                   <Label htmlFor="signup-email">Email</Label>
                   <Input id="signup-email" type="email" placeholder="m@example.com" required value={email} onChange={(e) => setEmail(e.target.value)} />

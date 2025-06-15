@@ -8,14 +8,19 @@ import RecentActivity from "@/components/home/RecentActivity";
 import PinnedItems from "@/components/home/PinnedItems";
 import TemplateSpotlight from "@/components/home/TemplateSpotlight";
 import QuickTips from "@/components/home/QuickTips";
+import { useAuth } from "@/contexts/AuthContext";
 
 const Home = () => {
+  const { user } = useAuth();
+
+  const displayName = user?.user_metadata?.full_name?.split(' ')[0] || 'Sarah';
+
   return (
     <div className="container mx-auto">
       <div className="flex flex-col gap-8">
         <Card className="w-full">
           <CardHeader>
-            <CardTitle className="text-3xl">Hey Sarah 👋 Ready to build today?</CardTitle>
+            <CardTitle className="text-3xl">Hey {displayName} 👋 Ready to build today?</CardTitle>
             <CardDescription>Get started by creating a new document or browsing our templates.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col sm:flex-row gap-4">
