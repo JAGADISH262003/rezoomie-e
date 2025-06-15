@@ -1,4 +1,3 @@
-
 import { Button } from "@/components/ui/button";
 import { RefreshCw, Maximize, Share2 } from "lucide-react";
 import { useFormContext } from "react-hook-form";
@@ -69,7 +68,9 @@ const ActionBar = ({ portfolioId, isPublished }: ActionBarProps) => {
       }
     } else {
         navigator.clipboard.writeText(url);
-        toast.success("Link Copied!", { description: "Portfolio link copied to clipboard." });
+        toast.info("Sharing not available on this device", {
+            description: "Portfolio link copied to clipboard instead."
+        });
     }
   };
 
