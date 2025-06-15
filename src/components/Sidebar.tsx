@@ -1,6 +1,17 @@
 
-import { NavLink } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
 import { Home, FileText, LayoutDashboard, LayoutTemplate, Files, Folder, PenSquare, Eye, User, Settings as SettingsIcon } from 'lucide-react';
+import {
+  Sidebar as ShadcnSidebar,
+  SidebarContent,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuItem,
+  SidebarMenuButton,
+  SidebarTrigger,
+  useSidebar,
+} from "@/components/ui/sidebar";
+import { cn } from '@/lib/utils';
 
 const navItems = [
   { path: '/', name: 'Home', icon: Home },
@@ -16,34 +27,30 @@ const navItems = [
 ];
 
 const Sidebar = () => {
+  const location = useLocation();
+  const { open } = useSidebar();
+
   return (
-    <div className="w-64 bg-sidebar text-sidebar-foreground flex flex-col h-screen fixed border-r border-sidebar-border shadow-lg">
-      <div className="p-6">
-        <h1 className="text-2xl font-bold text-primary">Rezoomie</h1>
-      </div>
-      <nav className="flex-1 px-4 py-2">
-        <ul>
+    <ShadcnSidebar>
+      <SidebarHeader className={cn("p-4 flex items-center", open ? "justify-between" : "justify-center")}>
+          { open && <h1 className="text-2xl font-bold text-primary">Rezoomie</h1> }
+          <SidebarTrigger />
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarMenu>
           {navItems.map((item) => (
-            <li key={item.name}>
-              <NavLink
-                to={item.path}
-                className={({ isActive }) =>
-                  `flex items-center px-4 py-3 my-1 rounded-lg transition-colors duration-200 ${
-                    isActive
-                      ? 'bg-sidebar-primary text-sidebar-primary-foreground'
-                      : 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
-                  }`
-                }
-                end
-              >
-                <item.icon className="w-5 h-5 mr-3" />
-                {item.name}
-              </NavLink>
-            </li>
+            <SidebarMenuItem key={item.name}>
+                <SidebarMenuButton asChild isActive={location.pathname === item.path} tooltip={item.name}>
+                    <NavLink to={item.path} end>
+                        <item.icon />
+                        <span>{item.name}</span>
+                    </NavLink>
+                </SidebarMenuButton>
+            </SidebarMenuItem>
           ))}
-        </ul>
-      </nav>
-    </div>
+        </SidebarMenu>
+      </SidebarContent>
+    </ShadcnSidebar>
   );
 };
 
