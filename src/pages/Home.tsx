@@ -1,7 +1,12 @@
+
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { FileText, LayoutDashboard, LayoutTemplate } from "lucide-react";
 import { Link } from "react-router-dom";
+import ActivitySummary from "@/components/home/ActivitySummary";
+import RecentActivity from "@/components/home/RecentActivity";
+import PinnedItems from "@/components/home/PinnedItems";
+import TemplateSpotlight from "@/components/home/TemplateSpotlight";
 
 const Home = () => {
   return (
@@ -9,7 +14,7 @@ const Home = () => {
       <div className="flex flex-col gap-8">
         <Card className="w-full">
           <CardHeader>
-            <CardTitle className="text-3xl">Hey User 👋 Ready to build today?</CardTitle>
+            <CardTitle className="text-3xl">Hey Sarah 👋 Ready to build today?</CardTitle>
             <CardDescription>Get started by creating a new document or browsing our templates.</CardDescription>
           </CardHeader>
           <CardContent className="flex flex-col sm:flex-row gap-4">
@@ -33,7 +38,20 @@ const Home = () => {
             </Button>
           </CardContent>
         </Card>
-        {/* Other sections from your plan will be added here! */}
+        
+        <ActivitySummary />
+
+        <div className="grid lg:grid-cols-3 gap-8">
+            <div className="lg:col-span-2">
+                <PinnedItems />
+            </div>
+            <div className="lg:col-span-1">
+                <RecentActivity />
+            </div>
+        </div>
+
+        <TemplateSpotlight />
+
       </div>
     </div>
   );
