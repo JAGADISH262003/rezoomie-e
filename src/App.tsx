@@ -17,6 +17,9 @@ import MyCollection from "./pages/MyCollection";
 import Account from "./pages/Account";
 import Settings from "./pages/Settings";
 import { ThemeProvider } from "./components/ThemeProvider";
+import { AuthProvider } from "./contexts/AuthContext";
+import Auth from "./pages/Auth";
+import ProtectedRoute from "./components/ProtectedRoute";
 
 const queryClient = new QueryClient();
 
@@ -24,15 +27,19 @@ const AppRoutes = () => (
   <Layout>
     <Routes>
       <Route path="/" element={<Home />} />
-      <Route path="/resume-builder" element={<ResumeBuilder />} />
-      <Route path="/portfolio-creator" element={<PortfolioCreator />} />
       <Route path="/templates" element={<Templates />} />
-      <Route path="/my-resumes" element={<MyResumes />} />
-      <Route path="/my-portfolios" element={<MyPortfolios />} />
-      <Route path="/editor" element={<SmartEditor />} />
-      <Route path="/collection" element={<MyCollection />} />
-      <Route path="/account" element={<Account />} />
-      <Route path="/settings" element={<Settings />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route path="/resume-builder" element={<ResumeBuilder />} />
+        <Route path="/portfolio-creator" element={<PortfolioCreator />} />
+        <Route path="/my-resumes" element={<MyResumes />} />
+        <Route path="/my-portfolios" element={<MyPortfolios />} />
+        <Route path="/editor" element={<SmartEditor />} />
+        <Route path="/collection" element={<MyCollection />} />
+        <Route path="/account" element={<Account />} />
+        <Route path="/settings" element={<Settings />} />
+      </Route>
+
       <Route path="*" element={<NotFound />} />
     </Routes>
   </Layout>
@@ -45,10 +52,12 @@ const App = () => (
         <Toaster />
         <Sonner />
         <BrowserRouter>
-          <Routes>
-            {/* Main app routes with layout */}
-            <Route path="/*" element={<AppRoutes />} />
-          </Routes>
+          <AuthProvider>
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/*" element={<AppRoutes />} />
+            </Routes>
+          </AuthProvider>
         </BrowserRouter>
       </TooltipProvider>
     </ThemeProvider>
