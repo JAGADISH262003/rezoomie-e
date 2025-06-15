@@ -7,19 +7,51 @@ import { useToast } from "@/components/ui/use-toast";
 import { useState } from "react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
+import { supabase } from "@/integrations/supabase/client";
+import { useNavigate } from "react-router-dom";
 
 
 const ActionBar = () => {
-  const { handleSubmit, reset, getValues } = useFormContext<Resume>();
+  const { handleSubmit, reset, getValues, formState: { isSubmitting } } = useFormContext<Resume>();
   const { toast } = useToast();
   const [isSharing, setIsSharing] = useState(false);
+  const navigate = useNavigate();
 
-  const onSave = (data: Resume) => {
-    console.log("Saving draft:", data);
-    toast({
-      title: "Draft Saved!",
-      description: "Your resume has been saved as a draft.",
-    });
+  const onSave = async (data: Resume) => {
+    const { data: { user } } = await supabase.auth.getUser();
+
+    if (!user) {
+      toast({
+        variant: "destructive",
+        title: "Authentication Error",
+        description: "You must be logged in to save your resume.",
+      });
+      return;
+    }
+
+    const { error } = await supabase
+      .from("resumes")
+      .insert({
+        user_id: user.id,
+        title: data.title,
+        data: data as any,
+        status: 'draft',
+      });
+
+    if (error) {
+      console.error("Error saving resume:", error);
+      toast({
+        variant: "destructive",
+        title: "Save Failed",
+        description: "An error occurred while saving your resume.",
+      });
+    } else {
+      toast({
+        title: "Resume Saved!",
+        description: "Your resume has been successfully saved.",
+      });
+      navigate('/collection');
+    }
   };
 
   const handleReset = () => {
@@ -145,8 +177,8 @@ const ActionBar = () => {
   return (
     <div className="fixed bottom-4 right-4 z-20 print:hidden">
       <div className="bg-card p-2 rounded-full shadow-lg border flex items-center gap-2">
-        <Button variant="default" size="icon" className="rounded-full h-12 w-12" onClick={handleSubmit(onSave)}>
-            <Save />
+        <Button variant="default" size="icon" className="rounded-full h-12 w-12" onClick={handleSubmit(onSave)} disabled={isSubmitting || isSharing}>
+            {isSubmitting ? <RefreshCw className="animate-spin" /> : <Save />}
             <span className="sr-only">Save Draft</span>
         </Button>
         <Button variant="outline" size="icon" className="rounded-full h-12 w-12" onClick={handleReset}>
@@ -157,7 +189,7 @@ const ActionBar = () => {
             <Maximize />
             <span className="sr-only">Fullscreen Preview</span>
         </Button>
-        <Button variant="secondary" size="icon" className="rounded-full h-12 w-12" onClick={handleShare} disabled={isSharing}>
+        <Button variant="secondary" size="icon" className="rounded-full h-12 w-12" onClick={handleShare} disabled={isSharing || isSubmitting}>
             {isSharing ? <RefreshCw className="animate-spin" /> : <Send />}
             <span className="sr-only">Share</span>
         </Button>

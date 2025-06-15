@@ -12,8 +12,8 @@ import {
   DropdownMenuRadioItem,
 } from '@/components/ui/dropdown-menu';
 import { PlusCircle, Search, ChevronDown, FileText, Briefcase, MoreVertical, Edit, Eye, Download, Copy, Trash2, Link2 } from 'lucide-react';
-import { dummyResumes, Resume } from '@/lib/resume-data';
-import { dummyPortfolios, Portfolio } from '@/lib/portfolio-data';
+import { Resume } from '@/lib/resume-data';
+import { Portfolio } from '@/lib/portfolio-data';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import {
@@ -36,6 +36,9 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from "@/components/ui/pagination";
+import { useQuery } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { Skeleton } from '@/components/ui/skeleton';
 
 
 type CollectionItem = 
@@ -106,15 +109,50 @@ const CollectionItemCard = ({ item }: { item: CollectionItem }) => {
 
 
 const MyCollection = () => {
-    const [items, setItems] = useState<CollectionItem[]>([
-        ...dummyResumes.map(r => ({ type: 'resume' as const, data: r })),
-        ...dummyPortfolios.map(p => ({ type: 'portfolio' as const, data: p }))
-    ]);
     const [searchTerm, setSearchTerm] = useState('');
     const [filterType, setFilterType] = useState('all'); // all, resume, portfolio
     const [sortBy, setSortBy] = useState('last-edited'); // last-edited, a-z, created-date
     
+    const fetchCollection = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) return [];
+
+      const { data: resumesData, error: resumesError } = await supabase
+        .from('resumes')
+        .select('data')
+        .eq('user_id', user.id)
+        .eq('is_deleted', false);
+      
+      if (resumesError) {
+        console.error('Error fetching resumes:', resumesError);
+        return [];
+      }
+      
+      const { data: portfoliosData, error: portfoliosError } = await supabase
+        .from('portfolios')
+        .select('data')
+        .eq('user_id', user.id)
+        .eq('is_deleted', false);
+
+      if (portfoliosError) {
+        console.error('Error fetching portfolios:', portfoliosError);
+        return [];
+      }
+      
+      const resumes: CollectionItem[] = (resumesData || []).map(r => ({ type: 'resume', data: r.data as Resume }));
+      const portfolios: CollectionItem[] = (portfoliosData || []).map(p => ({ type: 'portfolio', data: p.data as Portfolio }));
+
+      // a real implementation would sort by date
+      return [...resumes, ...portfolios];
+    }
+
+    const { data: items, isLoading } = useQuery({
+      queryKey: ['collection'],
+      queryFn: fetchCollection
+    });
+
     const filteredItems = useMemo(() => {
+        if (!items) return [];
         return items
             .filter(item => {
                 if (filterType === 'all') return true;
@@ -126,10 +164,43 @@ const MyCollection = () => {
                 const term = searchTerm.toLowerCase();
                 return title.includes(term) || tags.includes(term);
             });
-            // Add sorting logic here when available
     }, [items, filterType, searchTerm, sortBy]);
 
-    if (items.length === 0) {
+    const stats = useMemo(() => ({
+        total: items?.length || 0,
+        resumes: items?.filter(i => i.type === 'resume').length || 0,
+        portfolios: items?.filter(i => i.type === 'portfolio').length || 0,
+    }), [items]);
+
+
+    if (isLoading) {
+      return (
+        <div className="space-y-6">
+          <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+              <div>
+                  <h1 className="text-3xl font-bold tracking-tight">My Collection</h1>
+                  <p className="text-muted-foreground">View, manage, and organize all your created content.</p>
+              </div>
+          </header>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {Array.from({ length: 6 }).map((_, i) => (
+                  <Card key={i}>
+                      <Skeleton className="h-40 w-full" />
+                      <CardContent className="p-6 space-y-2">
+                          <Skeleton className="h-5 w-3/4" />
+                          <Skeleton className="h-4 w-1/2" />
+                      </CardContent>
+                      <CardFooter>
+                          <Skeleton className="h-10 w-full" />
+                      </CardFooter>
+                  </Card>
+              ))}
+          </div>
+        </div>
+      )
+    }
+
+    if (!isLoading && (!items || items.length === 0)) {
         return (
             <div className="flex flex-col items-center justify-center h-[calc(100vh-200px)] text-center p-8">
                 <FileText className="w-16 h-16 text-muted-foreground mb-4" />
@@ -141,12 +212,6 @@ const MyCollection = () => {
                 </div>
             </div>
         )
-    }
-
-    const stats = {
-        total: items.length,
-        resumes: items.filter(i => i.type === 'resume').length,
-        portfolios: items.filter(i => i.type === 'portfolio').length,
     }
 
     return (
@@ -226,11 +291,17 @@ const MyCollection = () => {
                     </div>
                 </div>
 
-                <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-                    {filteredItems.map(item => (
-                        <CollectionItemCard key={`${item.type}-${(item.data as Portfolio).slug || item.data.title}`} item={item} />
-                    ))}
-                </div>
+                {filteredItems && filteredItems.length > 0 ? (
+                  <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+                      {filteredItems.map(item => (
+                          <CollectionItemCard key={`${item.type}-${(item.data as Portfolio).slug || item.data.title}`} item={item} />
+                      ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-16 text-muted-foreground">
+                    <p>No items match your search or filter.</p>
+                  </div>
+                )}
 
                 <Pagination>
                     <PaginationContent>
