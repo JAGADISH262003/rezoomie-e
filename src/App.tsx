@@ -21,6 +21,10 @@ import { AuthProvider } from "./contexts/AuthContext";
 import Auth from "./pages/Auth";
 import ProtectedRoute from "./components/ProtectedRoute";
 import BlogPost from "./pages/BlogPost";
+import About from "./pages/About";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
+import Contact from "./pages/Contact";
 
 const queryClient = new QueryClient();
 
@@ -30,6 +34,10 @@ const AppRoutes = () => (
       <Route path="/" element={<Home />} />
       <Route path="/templates" element={<Templates />} />
       <Route path="/blog/:slug" element={<BlogPost />} />
+      <Route path="/about" element={<About />} />
+      <Route path="/privacy" element={<PrivacyPolicy />} />
+      <Route path="/terms" element={<TermsOfService />} />
+      <Route path="/contact" element={<Contact />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/resume-builder" element={<ResumeBuilder />} />
