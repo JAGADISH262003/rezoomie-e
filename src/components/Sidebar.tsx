@@ -17,9 +17,9 @@ const navItems = [
 
 const Sidebar = () => {
   return (
-    <div className="w-64 bg-gray-900 text-white flex flex-col h-screen fixed shadow-lg">
+    <div className="w-64 bg-sidebar text-sidebar-foreground flex flex-col h-screen fixed border-r border-sidebar-border shadow-lg">
       <div className="p-6">
-        <h1 className="text-2xl font-bold">ResumeDeck</h1>
+        <h1 className="text-2xl font-bold text-primary">Rezoomie</h1>
       </div>
       <nav className="flex-1 px-4 py-2">
         <ul>
@@ -29,7 +29,9 @@ const Sidebar = () => {
                 to={item.path}
                 className={({ isActive }) =>
                   `flex items-center px-4 py-3 my-1 rounded-lg transition-colors duration-200 ${
-                    isActive ? 'bg-gray-800' : 'hover:bg-gray-800'
+                    isActive
+                      ? 'bg-sidebar-primary text-sidebar-primary-foreground'
+                      : 'hover:bg-sidebar-accent hover:text-sidebar-accent-foreground'
                   }`
                 }
                 end
