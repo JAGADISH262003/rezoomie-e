@@ -8,13 +8,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { PlusCircle, Trash2 } from 'lucide-react';
 import { Resume } from '@/lib/resume-data';
+import { v4 as uuidv4 } from 'uuid';
 
 const SectionEditor = () => {
     const { control } = useFormContext<Resume>();
     
     const { fields: expFields, append: appendExp, remove: removeExp } = useFieldArray({ control, name: "experience" });
     const { fields: eduFields, append: appendEdu, remove: removeEdu } = useFieldArray({ control, name: "education" });
-    const { fields: skillsFields, append: appendSkill, remove: removeSkill } = useFieldArray({ control, name: "skills" });
 
     return (
         <div className="space-y-6">
@@ -27,16 +27,16 @@ const SectionEditor = () => {
                             <FormItem><FormLabel>Full Name</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
                         )}/>
                         <FormField control={control} name="personalInfo.jobTitle" render={({ field }) => (
-                            <FormItem><FormLabel>Job Title</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel>Job Title</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>
                         )}/>
                         <FormField control={control} name="personalInfo.email" render={({ field }) => (
                             <FormItem><FormLabel>Email</FormLabel><FormControl><Input {...field} type="email" /></FormControl><FormMessage /></FormItem>
                         )}/>
                         <FormField control={control} name="personalInfo.phone" render={({ field }) => (
-                            <FormItem><FormLabel>Phone</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel>Phone</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>
                         )}/>
                         <FormField control={control} name="personalInfo.website" render={({ field }) => (
-                            <FormItem><FormLabel>Website/Portfolio</FormLabel><FormControl><Input {...field} /></FormControl><FormMessage /></FormItem>
+                            <FormItem><FormLabel>Website/Portfolio</FormLabel><FormControl><Input {...field} value={field.value || ''} /></FormControl><FormMessage /></FormItem>
                         )}/>
                     </AccordionContent>
                 </AccordionItem>
@@ -69,7 +69,7 @@ const SectionEditor = () => {
                                 )}/>
                             </div>
                         ))}
-                         <Button type="button" variant="outline" onClick={() => appendExp({ jobTitle: '', company: '', startDate: '', endDate: '', description: '' })}>
+                         <Button type="button" variant="outline" onClick={() => appendExp({ id: uuidv4(), jobTitle: '', company: '', startDate: '', endDate: '', description: '' })}>
                             <PlusCircle className="mr-2 h-4 w-4" /> Add Experience
                         </Button>
                     </AccordionContent>
@@ -82,7 +82,7 @@ const SectionEditor = () => {
                             <FormItem>
                                 <FormLabel>Skills</FormLabel>
                                 <FormControl>
-                                    <Input {...field} placeholder="React, TypeScript, Figma..." />
+                                    <Input {...field} value={field.value || ''} placeholder="React, TypeScript, Figma..." />
                                 </FormControl>
                                 <FormDescription>
                                     Enter skills separated by commas.
@@ -98,4 +98,3 @@ const SectionEditor = () => {
 };
 
 export default SectionEditor;
-

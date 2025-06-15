@@ -40,8 +40,8 @@ const LivePreview = () => {
                     <section>
                         <h2 className="text-xl font-bold uppercase tracking-wider border-b-2 border-primary/80 mb-4 pb-1">Experience</h2>
                         <div className="space-y-4">
-                            {experience.map((exp, index) => (
-                                <div key={index}>
+                            {experience.map((exp) => (
+                                <div key={exp.id}>
                                     <div className="flex justify-between items-baseline">
                                         <h3 className="text-lg font-semibold">{exp.jobTitle}</h3>
                                         <p className="text-sm text-muted-foreground">{exp.startDate} - {exp.endDate}</p>
@@ -53,12 +53,17 @@ const LivePreview = () => {
                         </div>
                     </section>
                 )}
-                 {skills && skills.length > 0 && (
+                 {skills && (
                     <section>
                         <h2 className="text-xl font-bold uppercase tracking-wider border-b-2 border-primary/80 mb-3 pb-1">Skills</h2>
                         <div className="flex flex-wrap gap-2">
-                            {typeof skills === 'string' ? skills.split(',').map(skill => skill.trim() && <Badge key={skill} variant="secondary">{skill.trim()}</Badge>) :
-                            skills.map(skill => typeof skill === 'string' && skill.trim() && <Badge key={skill} variant="secondary">{skill.trim()}</Badge>)}
+                            {skills.split(',').map(skill => {
+                                const trimmedSkill = skill.trim();
+                                if (trimmedSkill) {
+                                    return <Badge key={trimmedSkill} variant="secondary">{trimmedSkill}</Badge>
+                                }
+                                return null;
+                            })}
                         </div>
                     </section>
                  )}

@@ -1,7 +1,7 @@
 
 import React from 'react';
 import { Button } from '@/components/ui/button';
-import { Preview, Download, Upload, X } from 'lucide-react';
+import { FileText, Download, Upload, X } from 'lucide-react';
 import { Separator } from '@/components/ui/separator';
 
 interface TopNavBarProps {
@@ -17,9 +17,9 @@ const TopNavBar: React.FC<TopNavBarProps> = ({ onExit }) => {
                 <span className="text-sm text-muted-foreground ml-4">Status: All changes saved</span>
             </div>
             <div className="flex items-center gap-2">
-                <Button variant="outline" size="sm"><Preview className="mr-2"/> Preview</Button>
-                <Button variant="outline" size="sm"><Download className="mr-2"/> Download</Button>
-                <Button size="sm"><Upload className="mr-2"/> Publish</Button>
+                <Button variant="outline" size="sm"><FileText className="mr-2 h-4 w-4"/> Preview</Button>
+                <Button variant="outline" size="sm"><Download className="mr-2 h-4 w-4"/> Download</Button>
+                <Button size="sm"><Upload className="mr-2 h-4 w-4"/> Publish</Button>
                 <Separator orientation="vertical" className="h-6 mx-2" />
                 <Button variant="ghost" size="icon" onClick={onExit} aria-label="Exit Editor">
                     <X />

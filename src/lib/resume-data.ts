@@ -1,8 +1,8 @@
-
 import { z } from 'zod';
 
 export const personalInfoSchema = z.object({
   name: z.string().min(1, 'Name is required'),
+  jobTitle: z.string().optional(),
   email: z.string().email('Invalid email address'),
   phone: z.string().optional(),
   linkedin: z.string().url('Invalid URL').optional(),
@@ -10,8 +10,8 @@ export const personalInfoSchema = z.object({
 });
 
 export const experienceSchema = z.object({
-  id: z.string().cuid(),
-  title: z.string().min(1, 'Job title is required'),
+  id: z.string().uuid(),
+  jobTitle: z.string().min(1, 'Job title is required'),
   company: z.string().min(1, 'Company name is required'),
   startDate: z.string(),
   endDate: z.string().optional(),
@@ -19,7 +19,7 @@ export const experienceSchema = z.object({
 });
 
 export const educationSchema = z.object({
-  id: z.string().cuid(),
+  id: z.string().uuid(),
   institution: z.string().min(1, 'Institution is required'),
   degree: z.string().min(1, 'Degree is required'),
   startDate: z.string(),
@@ -33,9 +33,9 @@ export const resumeSchema = z.object({
   summary: z.string().optional(),
   experience: z.array(experienceSchema),
   education: z.array(educationSchema),
-  skills: z.array(z.string()),
-  projects: z.array(z.object({ id: z.string().cuid(), name: z.string(), description: z.string() })),
-  certifications: z.array(z.object({ id: z.string().cuid(), name: z.string(), source: z.string() })),
+  skills: z.string().optional(),
+  projects: z.array(z.object({ id: z.string().uuid(), name: z.string(), description: z.string() })),
+  certifications: z.array(z.object({ id: z.string().uuid(), name: z.string(), source: z.string() })),
 });
 
 export type Resume = z.infer<typeof resumeSchema>;
@@ -45,6 +45,7 @@ export const dummyResume: Resume = {
   tags: "Software, Tech, Full-Stack",
   personalInfo: {
     name: "Sarah Doe",
+    jobTitle: "Full-Stack Developer",
     email: "sarah.doe@email.com",
     phone: "123-456-7890",
     linkedin: "https://linkedin.com/in/sarahdoe",
@@ -52,15 +53,15 @@ export const dummyResume: Resume = {
   },
   summary: "A passionate full-stack developer with experience in building web applications with React, Node.js, and TypeScript. I love creating beautiful and functional user interfaces.",
   experience: [
-    { id: 'cuid1', title: 'Software Engineer', company: 'Tech Corp', startDate: '2022', endDate: 'Present', description: 'Developed and maintained web applications.' },
-    { id: 'cuid2', title: 'Frontend Developer', company: 'Innovate LLC', startDate: '2020', endDate: '2022', description: 'Built responsive user interfaces.' },
+    { id: 'd24f3e69-0b1a-4b9e-8b1a-0b1a4b9e8b1a', jobTitle: 'Software Engineer', company: 'Tech Corp', startDate: '2022', endDate: 'Present', description: 'Developed and maintained web applications.' },
+    { id: 'a1b2c3d4-e5f6-a1b2-c3d4-e5f6a1b2c3d4', jobTitle: 'Frontend Developer', company: 'Innovate LLC', startDate: '2020', endDate: '2022', description: 'Built responsive user interfaces.' },
   ],
   education: [
-    { id: 'cuid3', institution: 'University of Technology', degree: 'B.Sc. in Computer Science', startDate: '2016', endDate: '2020' },
+    { id: 'b2c3d4e5-f6a1-b2c3-d4e5-f6a1b2c3d4e5', institution: 'University of Technology', degree: 'B.Sc. in Computer Science', startDate: '2016', endDate: '2020' },
   ],
-  skills: ['React', 'TypeScript', 'Node.js', 'Tailwind CSS', 'Figma'],
-  projects: [{ id: 'cuid4', name: 'Portfolio Website', description: 'My personal portfolio.' }],
-  certifications: [{ id: 'cuid5', name: 'React Advanced', source: 'Certification Body' }],
+  skills: 'React, TypeScript, Node.js, Tailwind CSS, Figma',
+  projects: [{ id: 'c3d4e5f6-a1b2-c3d4-e5f6-a1b2c3d4e5f6', name: 'Portfolio Website', description: 'My personal portfolio.' }],
+  certifications: [{ id: 'd4e5f6a1-b2c3-d4e5-f6a1-b2c3d4e5f6a1', name: 'React Advanced', source: 'Certification Body' }],
 };
 
 export const dummyResumes: Resume[] = [
