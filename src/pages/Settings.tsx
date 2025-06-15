@@ -1,3 +1,4 @@
+
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
@@ -22,7 +23,7 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Cog, Bell, Link as LinkIcon, Accessibility, Info } from 'lucide-react';
+import { Cog, Bell, Link as LinkIcon, Accessibility, Info, Save, RotateCcw } from 'lucide-react';
 import { toast } from "sonner";
 import { supabase } from '@/integrations/supabase/client';
 import KeyboardShortcutsDialog from '@/components/KeyboardShortcutsDialog';
@@ -44,6 +45,19 @@ const Settings = () => {
   const [font, setFont] = useState<Font>(() => (localStorage.getItem('app-font') as Font) || 'inter');
   const [colorTheme, setColorTheme] = useState<ColorTheme>(() => (localStorage.getItem('app-color-theme') as ColorTheme) || 'violet');
   const [previewLayout, setPreviewLayout] = useState<PreviewLayout>(() => (localStorage.getItem('app-preview-layout') as PreviewLayout) || 'split');
+
+  // General
+  const [language, setLanguage] = useState(() => localStorage.getItem('app-language') || 'en');
+  const [landingPage, setLandingPage] = useState(() => localStorage.getItem('app-landing-page') || '/');
+  const [autoSave, setAutoSave] = useState(() => localStorage.getItem('app-auto-save') !== 'false'); // default true
+  const [docType, setDocType] = useState(() => localStorage.getItem('app-doc-type') || 'resume');
+  
+  // Notifications
+  const [emailNotifications, setEmailNotifications] = useState(() => localStorage.getItem('app-email-notifications') !== 'false'); // default true
+  const [resumeActivity, setResumeActivity] = useState(() => localStorage.getItem('app-resume-activity') !== 'false'); // default true
+  const [portfolioUpdates, setPortfolioUpdates] = useState(() => localStorage.getItem('app-portfolio-updates') !== 'false'); // default true
+  const [templateAnnouncements, setTemplateAnnouncements] = useState(() => localStorage.getItem('app-template-announcements') === 'true'); // default false
+  const [productUpdates, setProductUpdates] = useState(() => localStorage.getItem('app-product-updates') === 'true'); // default false
 
   // Accessibility
   const [fontSize, setFontSize] = useState(() => parseInt(localStorage.getItem('app-font-size') || '2', 10));
@@ -94,6 +108,20 @@ const Settings = () => {
     localStorage.setItem('app-screen-reader-mode', String(screenReader));
   }, [screenReader]);
 
+  // General settings effects
+  useEffect(() => { localStorage.setItem('app-language', language); }, [language]);
+  useEffect(() => { localStorage.setItem('app-landing-page', landingPage); }, [landingPage]);
+  useEffect(() => { localStorage.setItem('app-auto-save', String(autoSave)); }, [autoSave]);
+  useEffect(() => { localStorage.setItem('app-doc-type', docType); }, [docType]);
+
+  // Notification settings effects
+  useEffect(() => { localStorage.setItem('app-email-notifications', String(emailNotifications)); }, [emailNotifications]);
+  useEffect(() => { localStorage.setItem('app-resume-activity', String(resumeActivity)); }, [resumeActivity]);
+  useEffect(() => { localStorage.setItem('app-portfolio-updates', String(portfolioUpdates)); }, [portfolioUpdates]);
+  useEffect(() => { localStorage.setItem('app-template-announcements', String(templateAnnouncements)); }, [templateAnnouncements]);
+  useEffect(() => { localStorage.setItem('app-product-updates', String(productUpdates)); }, [productUpdates]);
+
+
   // --- HANDLERS ---
   const handleApplyTheme = () => {
     toast.success("Appearance settings applied!");
@@ -115,6 +143,42 @@ const Settings = () => {
             description: error.message,
         });
     }
+  };
+
+  const handleSaveAllChanges = () => {
+    // All changes are already saved via useEffects as they are made.
+    // This button can provide user feedback that everything is up to date.
+    toast.success("All settings have been saved successfully!");
+  };
+
+  const handleResetAllSettings = () => {
+    // Reset Appearance
+    setFont('inter');
+    setColorTheme('violet');
+    setPreviewLayout('split');
+    
+    // Reset Accessibility
+    setFontSize(2);
+    setHighContrast(false);
+    setReduceMotion(false);
+    setScreenReader(false);
+
+    // Reset General
+    setLanguage('en');
+    setLandingPage('/');
+    setAutoSave(true);
+    setDocType('resume');
+
+    // Reset Notifications
+    setEmailNotifications(true);
+    setResumeActivity(true);
+    setPortfolioUpdates(true);
+    setTemplateAnnouncements(false);
+    setProductUpdates(false);
+    
+    toast.info("All settings have been reset to their default values.", {
+      description: "Your preferences are back to the factory settings."
+    });
   };
 
   return (
@@ -159,7 +223,7 @@ const Settings = () => {
               <CardContent className="space-y-6">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="language">Language</Label>
-                  <Select defaultValue="en">
+                  <Select value={language} onValueChange={setLanguage}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Language" />
                     </SelectTrigger>
@@ -172,7 +236,7 @@ const Settings = () => {
                 </div>
                 <div className="flex items-center justify-between">
                   <Label htmlFor="landing-page">Default landing page</Label>
-                  <Select defaultValue="/">
+                  <Select value={landingPage} onValueChange={setLandingPage}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Select a page" />
                     </SelectTrigger>
@@ -188,11 +252,11 @@ const Settings = () => {
                         <Label>Auto-save</Label>
                         <p className="text-sm text-muted-foreground">Automatically save your work in progress.</p>
                     </div>
-                  <Switch id="auto-save" defaultChecked />
+                  <Switch id="auto-save" checked={autoSave} onCheckedChange={setAutoSave} />
                 </div>
                 <div className="flex items-center justify-between">
                   <Label htmlFor="doc-type">Default document type</Label>
-                  <Select defaultValue="resume">
+                  <Select value={docType} onValueChange={setDocType}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Select a type" />
                     </SelectTrigger>
@@ -276,24 +340,24 @@ const Settings = () => {
                         <Label>Email Notifications</Label>
                         <p className="text-sm text-muted-foreground">Receive emails about your account activity.</p>
                     </div>
-                    <Switch id="email-notifications" defaultChecked />
+                    <Switch id="email-notifications" checked={emailNotifications} onCheckedChange={setEmailNotifications} />
                 </div>
                 <div className="space-y-4 pl-4 border-l-2 ml-2">
                     <div className="flex items-center justify-between">
                         <Label>Resume activity</Label>
-                        <Switch id="resume-activity" defaultChecked/>
+                        <Switch id="resume-activity" checked={resumeActivity} onCheckedChange={setResumeActivity} />
                     </div>
                      <div className="flex items-center justify-between">
                         <Label>Portfolio updates</Label>
-                        <Switch id="portfolio-updates" defaultChecked/>
+                        <Switch id="portfolio-updates" checked={portfolioUpdates} onCheckedChange={setPortfolioUpdates} />
                     </div>
                      <div className="flex items-center justify-between">
                         <Label>Template announcements</Label>
-                        <Switch id="template-announcements" />
+                        <Switch id="template-announcements" checked={templateAnnouncements} onCheckedChange={setTemplateAnnouncements} />
                     </div>
                      <div className="flex items-center justify-between">
                         <Label>Product updates</Label>
-                        <Switch id="product-updates" />
+                        <Switch id="product-updates" checked={productUpdates} onCheckedChange={setProductUpdates} />
                     </div>
                 </div>
               </CardContent>
@@ -403,8 +467,8 @@ const Settings = () => {
       </Tabs>
       
       <div className="sticky bottom-0 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-4 -mx-8 px-8 border-t flex justify-end gap-2">
-        <Button variant="ghost">Reset All Settings</Button>
-        <Button>Save All Changes</Button>
+        <Button variant="ghost" onClick={handleResetAllSettings}><RotateCcw />Reset All Settings</Button>
+        <Button onClick={handleSaveAllChanges}><Save />Save All Changes</Button>
       </div>
       <KeyboardShortcutsDialog open={showShortcuts} onOpenChange={setShowShortcuts} />
     </div>
