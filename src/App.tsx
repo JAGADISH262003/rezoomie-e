@@ -1,12 +1,41 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
 import NotFound from "./pages/NotFound";
+import Layout from "./components/Layout";
+import Home from "./pages/Home";
+import ResumeBuilder from "./pages/ResumeBuilder";
+import PortfolioCreator from "./pages/PortfolioCreator";
+import Templates from "./pages/Templates";
+import MyResumes from "./pages/MyResumes";
+import MyPortfolios from "./pages/MyPortfolios";
+import Editor from "./pages/Editor";
+import Preview from "./pages/Preview";
+import Account from "./pages/Account";
+import Settings from "./pages/Settings";
 
 const queryClient = new QueryClient();
+
+const AppRoutes = () => (
+  <Layout>
+    <Routes>
+      <Route path="/" element={<Home />} />
+      <Route path="/resume-builder" element={<ResumeBuilder />} />
+      <Route path="/portfolio-creator" element={<PortfolioCreator />} />
+      <Route path="/templates" element={<Templates />} />
+      <Route path="/my-resumes" element={<MyResumes />} />
+      <Route path="/my-portfolios" element={<MyPortfolios />} />
+      <Route path="/editor" element={<Editor />} />
+      <Route path="/preview" element={<Preview />} />
+      <Route path="/account" element={<Account />} />
+      <Route path="/settings" element={<Settings />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
+  </Layout>
+);
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
@@ -15,9 +44,8 @@ const App = () => (
       <Sonner />
       <BrowserRouter>
         <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
+          {/* Main app routes with layout */}
+          <Route path="/*" element={<AppRoutes />} />
         </Routes>
       </BrowserRouter>
     </TooltipProvider>
