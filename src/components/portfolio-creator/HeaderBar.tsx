@@ -2,10 +2,10 @@
 import { Button } from "@/components/ui/button";
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from "@/components/ui/breadcrumb";
 import { Save, Eye, Rocket, RefreshCw } from "lucide-react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { useFormContext } from "react-hook-form";
 import { Portfolio } from "@/lib/portfolio-data";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import PortfolioTemplate from "./PortfolioTemplate";
@@ -18,18 +18,14 @@ interface HeaderBarProps {
 }
 
 const HeaderBar = ({ portfolioId, setPortfolioId, setIsPublished }: HeaderBarProps) => {
-  const { getValues, watch, handleSubmit, formState: { isSubmitting } } = useFormContext<Portfolio>();
+  const { watch, handleSubmit, formState: { isSubmitting } } = useFormContext<Portfolio>();
   const portfolioData = watch();
-  const { toast } = useToast();
-  const navigate = useNavigate();
 
   const onSave = async (data: Portfolio, status: 'Draft' | 'Published') => {
     const { data: { user } } = await supabase.auth.getUser();
 
     if (!user) {
-      toast({
-        variant: "destructive",
-        title: "Authentication Error",
+      toast.error("Authentication Error", {
         description: "You must be logged in to save your portfolio.",
       });
       return;
@@ -60,15 +56,22 @@ const HeaderBar = ({ portfolioId, setPortfolioId, setIsPublished }: HeaderBarPro
 
     if (result.error) {
       console.error(`Error saving portfolio as ${status}:`, result.error);
-      toast({
-        variant: "destructive",
-        title: "Save Failed",
+      toast.error("Save Failed", {
         description: `An error occurred while saving your portfolio.`,
       });
     } else {
-      toast({
-        title: `Portfolio ${status === 'Published' ? 'Published' : 'Saved'}!`,
+      const portfolioUrl = `${window.location.origin}/portfolios/${result.data.id}`;
+      toast.success(`Portfolio ${status === 'Published' ? 'Published' : 'Saved'}!`, {
         description: `Your portfolio has been successfully ${status === 'Published' ? 'published' : 'saved as a draft'}.`,
+        ...(status === 'Published' && {
+            action: {
+              label: "Copy Link",
+              onClick: () => {
+                navigator.clipboard.writeText(portfolioUrl);
+                toast.success("Link copied to clipboard!");
+              },
+            },
+        }),
       });
       setPortfolioId(result.data.id);
       if (status === 'Published') {

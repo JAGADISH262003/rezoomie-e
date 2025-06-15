@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { RefreshCw, Maximize, Share2 } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { Portfolio, dummyPortfolio } from "@/lib/portfolio-data";
-import { useToast } from "@/components/ui/use-toast";
+import { toast } from "sonner";
 
 interface ActionBarProps {
   portfolioId: string | null;
@@ -11,14 +11,12 @@ interface ActionBarProps {
 }
 
 const ActionBar = ({ portfolioId, isPublished }: ActionBarProps) => {
-  const { reset, formState: { isSubmitting } } = useFormContext<Portfolio>();
-  const { toast } = useToast();
+  const { reset, formState: { isSubmitting }, getValues } = useFormContext<Portfolio>();
 
   const handleReset = () => {
     if (window.confirm("Are you sure you want to reset all fields? This will revert to the default portfolio data.")) {
       reset(dummyPortfolio);
-      toast({
-        title: "Fields Reset",
+      toast.info("Fields Reset", {
         description: "All fields have been reset to their default values.",
       });
     }
@@ -29,45 +27,49 @@ const ActionBar = ({ portfolioId, isPublished }: ActionBarProps) => {
     if (previewElement) {
       previewElement.requestFullscreen().catch(err => {
         console.error(`Error attempting to enable full-screen mode: ${err.message} (${err.name})`);
-        toast({
-          variant: "destructive",
-          title: "Fullscreen Error",
+        toast.error("Fullscreen Error", {
           description: "Could not enter fullscreen mode. Your browser may not support this feature.",
         });
       });
     } else {
-      toast({
-        variant: "destructive",
-        title: "Preview Not Found",
+      toast.error("Preview Not Found", {
         description: "The portfolio preview element could not be found.",
       });
     }
   };
 
   const handleShare = async () => {
+    if (!isPublished || !portfolioId) {
+      toast.error("Cannot share portfolio", {
+        description: "Please publish your portfolio first to get a shareable link.",
+      });
+      return;
+    }
+
     const url = `${window.location.origin}/portfolios/${portfolioId}`;
-    const title = document.title;
-    const text = "Check out my new portfolio!";
+    const portfolioTitle = getValues("title") || "My Portfolio";
+    const text = `Check out my portfolio: ${portfolioTitle}`;
 
     if (navigator.share) {
       try {
         await navigator.share({
-          title,
+          title: portfolioTitle,
           text,
           url,
         });
-        toast({ title: "Shared successfully!" });
+        toast.success("Shared successfully!");
       } catch (error) {
         console.error("Error sharing:", error);
-        toast({
-          variant: "destructive",
-          title: "Sharing failed",
-          description: "Could not share the portfolio.",
-        });
+        // Don't show an error if the user cancels the share dialog
+        if ((error as Error).name !== 'AbortError') {
+            toast.error("Sharing failed", {
+              description: "Could not share the portfolio.",
+            });
+        }
       }
     } else {
         navigator.clipboard.writeText(url);
-        toast({ title: "Link Copied!", description: "Portfolio link copied to clipboard." });
+        toast.success("Link Copied!", { description: "Portfolio link copied to clipboard." });
     }
   };
 
