@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { v4 as uuidv4 } from 'uuid';
 
 export const personalInfoSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -33,6 +34,7 @@ export const customSectionSchema = z.object({
 });
 
 export const resumeSchema = z.object({
+  id: z.string().uuid(),
   title: z.string().min(1, 'Resume title is required'),
   tags: z.string().optional(),
   personalInfo: personalInfoSchema,
@@ -48,6 +50,7 @@ export const resumeSchema = z.object({
 export type Resume = z.infer<typeof resumeSchema>;
 
 export const dummyResume: Resume = {
+  id: "5f6e8d6c-5e8a-4f8c-8b4a-4f8c8b4a4f8c",
   title: "My Awesome Resume",
   tags: "Software, Tech, Full-Stack",
   personalInfo: {
@@ -73,9 +76,10 @@ export const dummyResume: Resume = {
 };
 
 export const dummyResumes: Resume[] = [
-  { ...dummyResume, title: "Software Engineer Resume" },
+  { ...dummyResume, id: uuidv4(), title: "Software Engineer Resume" },
   {
     ...dummyResume,
+    id: uuidv4(),
     title: "Creative Director Portfolio",
     tags: "Design, UI/UX, Leadership",
     personalInfo: { ...dummyResume.personalInfo, name: "Alex Johnson", email: "alex.j@email.com" },
@@ -83,11 +87,13 @@ export const dummyResumes: Resume[] = [
   },
   {
     ...dummyResume,
+    id: uuidv4(),
     title: "Resume for FinTech Startup",
     tags: "Startup, Full-Stack, FinTech",
   },
   {
     ...dummyResume,
+    id: uuidv4(),
     title: "Junior Frontend Dev Application",
     tags: "Junior, Frontend, React",
     personalInfo: { ...dummyResume.personalInfo, name: "Maria Garcia", email: "maria.g@email.com" },

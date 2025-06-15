@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,10 +34,12 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Link, useNavigate } from 'react-router-dom';
 import ResumePreviewDialog from '@/components/ResumePreviewDialog';
+import { v4 as uuidv4 } from 'uuid';
+import { useToast } from '@/components/ui/use-toast';
 
 
 // --- Resume Card for Grid View ---
-const ResumeCard = ({ resume, onEdit, onPreview }: { resume: Resume; onEdit: () => void; onPreview: () => void; }) => (
+const ResumeCard = ({ resume, onEdit, onPreview, onDuplicate, onDelete }: { resume: Resume; onEdit: () => void; onPreview: () => void; onDuplicate: () => void; onDelete: () => void; }) => (
   <Card className="flex flex-col hover:shadow-lg transition-shadow duration-300">
     <CardHeader>
       <div className="flex justify-between items-start">
@@ -60,11 +61,11 @@ const ResumeCard = ({ resume, onEdit, onPreview }: { resume: Resume; onEdit: () 
           <DropdownMenuContent align="end">
             <DropdownMenuItem onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
             <DropdownMenuItem onClick={onPreview}><Eye className="mr-2 h-4 w-4" /> Preview</DropdownMenuItem>
-            <DropdownMenuItem><Download className="mr-2 h-4 w-4" /> Download</DropdownMenuItem>
-            <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
+            <DropdownMenuItem onClick={onPreview}><Download className="mr-2 h-4 w-4" /> Download</DropdownMenuItem>
+            <DropdownMenuItem onClick={onDuplicate}><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
             <DropdownMenuSeparator />
             <AlertDialogTrigger asChild>
-                <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive" onClick={onDelete}>
                     <Trash2 className="mr-2 h-4 w-4" /> Delete
                 </DropdownMenuItem>
             </AlertDialogTrigger>
@@ -88,7 +89,7 @@ const ResumeCard = ({ resume, onEdit, onPreview }: { resume: Resume; onEdit: () 
 );
 
 // --- Resume Item for List View ---
-const ResumeListItem = ({ resume, onEdit, onPreview }: { resume: Resume; onEdit: () => void; onPreview: () => void; }) => (
+const ResumeListItem = ({ resume, onEdit, onPreview, onDuplicate, onDelete }: { resume: Resume; onEdit: () => void; onPreview: () => void; onDuplicate: () => void; onDelete: () => void; }) => (
     <Card className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
       <div className="flex items-center gap-4 flex-1 truncate">
         <FileText className="h-6 w-6 text-primary shrink-0" />
@@ -113,11 +114,11 @@ const ResumeListItem = ({ resume, onEdit, onPreview }: { resume: Resume; onEdit:
           <DropdownMenuContent align="end">
             <DropdownMenuItem className="sm:hidden" onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
             <DropdownMenuItem className="sm:hidden" onClick={onPreview}><Eye className="mr-2 h-4 w-4" /> Preview</DropdownMenuItem>
-            <DropdownMenuItem><Download className="mr-2 h-4 w-4" /> Download</DropdownMenuItem>
-            <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
+            <DropdownMenuItem onClick={onPreview}><Download className="mr-2 h-4 w-4" /> Download</DropdownMenuItem>
+            <DropdownMenuItem onClick={onDuplicate}><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
             <DropdownMenuSeparator />
              <AlertDialogTrigger asChild>
-                <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive" onClick={onDelete}>
                     <Trash2 className="mr-2 h-4 w-4" /> Delete
                 </DropdownMenuItem>
             </AlertDialogTrigger>
@@ -134,6 +135,8 @@ const MyResumes = () => {
   const [view, setView] = useState<'grid' | 'list'>('grid');
   const navigate = useNavigate();
   const [previewingResume, setPreviewingResume] = useState<Resume | null>(null);
+  const [deletingResume, setDeletingResume] = useState<Resume | null>(null);
+  const { toast } = useToast();
 
   const handleEdit = (resume: Resume) => {
     navigate('/resume-builder', { state: { resume } });
@@ -141,6 +144,30 @@ const MyResumes = () => {
 
   const handlePreview = (resume: Resume) => {
     setPreviewingResume(resume);
+  };
+
+  const handleDuplicate = (resumeToDuplicate: Resume) => {
+    const newResume: Resume = {
+      ...resumeToDuplicate,
+      id: uuidv4(),
+      title: `${resumeToDuplicate.title} (Copy)`,
+    };
+    setResumes(prev => [newResume, ...prev]);
+    toast({
+      title: "Resume Duplicated",
+      description: `"${resumeToDuplicate.title}" has been copied.`,
+    });
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!deletingResume) return;
+    setResumes(prev => prev.filter(r => r.id !== deletingResume.id));
+    toast({
+      title: "Resume Deleted",
+      description: `"${deletingResume.title}" has been permanently deleted.`,
+      variant: "destructive",
+    });
+    setDeletingResume(null);
   };
   
   if (resumes.length === 0) {
@@ -200,8 +227,8 @@ const MyResumes = () => {
         <div className={cn("gap-6", view === 'grid' ? 'grid md:grid-cols-2 lg:grid-cols-3' : 'flex flex-col')}>
           {resumes.map(resume =>
             view === 'grid' 
-                ? <ResumeCard key={resume.title} resume={resume} onEdit={() => handleEdit(resume)} onPreview={() => handlePreview(resume)} /> 
-                : <ResumeListItem key={resume.title} resume={resume} onEdit={() => handleEdit(resume)} onPreview={() => handlePreview(resume)} />
+                ? <ResumeCard key={resume.id} resume={resume} onEdit={() => handleEdit(resume)} onPreview={() => handlePreview(resume)} onDuplicate={() => handleDuplicate(resume)} onDelete={() => setDeletingResume(resume)} /> 
+                : <ResumeListItem key={resume.id} resume={resume} onEdit={() => handleEdit(resume)} onPreview={() => handlePreview(resume)} onDuplicate={() => handleDuplicate(resume)} onDelete={() => setDeletingResume(resume)} />
           )}
         </div>
         
@@ -222,13 +249,13 @@ const MyResumes = () => {
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete your
-            resume and remove your data from our servers.
+            This action cannot be undone. This will permanently delete "{deletingResume?.title}"
+            and remove your data from our servers.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+          <AlertDialogCancel onClick={() => setDeletingResume(null)}>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={handleDeleteConfirm} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
