@@ -4,7 +4,7 @@ import { Save, RefreshCw, Maximize, Send } from "lucide-react";
 
 const ActionBar = () => {
   return (
-    <div className="fixed bottom-4 right-4 z-20">
+    <div className="fixed bottom-4 right-4 z-20 print:hidden">
       <div className="bg-card p-2 rounded-full shadow-lg border flex items-center gap-2">
         <Button variant="default" size="icon" className="rounded-full h-12 w-12">
             <Save />
