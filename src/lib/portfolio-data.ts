@@ -12,6 +12,7 @@ export const portfolioProjectSchema = z.object({
 export const portfolioSchema = z.object({
   title: z.string().min(1, "Portfolio title is required"),
   slug: z.string().min(1, "URL slug is required"),
+  status: z.enum(['Draft', 'Published']),
   tags: z.string().optional(),
   intro: z.object({
     name: z.string().min(1, "Name is required"),
@@ -30,6 +31,7 @@ export type PortfolioProject = z.infer<typeof portfolioProjectSchema>;
 export const dummyPortfolio: Portfolio = {
   title: "My Awesome Portfolio",
   slug: "my-awesome-portfolio",
+  status: "Published",
   tags: "design, development, web",
   intro: {
     name: "Alex Doe",
@@ -56,3 +58,40 @@ export const dummyPortfolio: Portfolio = {
   ],
   skills: ["React", "Node.js", "TypeScript", "Tailwind CSS", "Figma", "Next.js"],
 };
+
+export const dummyPortfolios: Portfolio[] = [
+  { ...dummyPortfolio, title: "Design Portfolio 2025", slug: "design-portfolio-2025" },
+  {
+    ...dummyPortfolio,
+    title: "Developer Showcase",
+    slug: "developer-showcase",
+    status: "Draft",
+    tags: "Full-Stack, React, Node.js",
+    intro: { ...dummyPortfolio.intro, name: "Alex Johnson", headline: "Full-Stack Web Developer" },
+  },
+  {
+    ...dummyPortfolio,
+    title: "Freelancer Work",
+    slug: "freelancer-work",
+    status: "Published",
+    tags: "Freelance, Web Design, UI/UX",
+  },
+  {
+    ...dummyPortfolio,
+    title: "Photography Collection",
+    slug: "photography-collection",
+    status: "Draft",
+    tags: "Photography, Art, Creative",
+    intro: { ...dummyPortfolio.intro, name: "Maria Garcia", headline: "Creative Photographer" },
+    projects: [
+        {
+          id: '3c9d6bcd-bbfd-4b2d-9b5d-ab8dfbbd4bff',
+          title: "Nature's Beauty",
+          description: "A collection of landscape photographs.",
+          imageUrl: `https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?w=800`,
+          projectUrl: "https://example.com/project-three",
+        },
+        ...dummyPortfolio.projects
+    ]
+  },
+];
