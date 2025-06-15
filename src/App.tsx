@@ -12,7 +12,7 @@ import PortfolioCreator from "./pages/PortfolioCreator";
 import Templates from "./pages/Templates";
 import MyResumes from "./pages/MyResumes";
 import MyPortfolios from "./pages/MyPortfolios";
-import Editor from "./pages/Editor";
+import SmartEditor from "./pages/SmartEditor";
 import Preview from "./pages/Preview";
 import Account from "./pages/Account";
 import Settings from "./pages/Settings";
@@ -29,7 +29,7 @@ const AppRoutes = () => (
       <Route path="/templates" element={<Templates />} />
       <Route path="/my-resumes" element={<MyResumes />} />
       <Route path="/my-portfolios" element={<MyPortfolios />} />
-      <Route path="/editor" element={<Editor />} />
+      <Route path="/editor" element={<SmartEditor />} />
       <Route path="/preview" element={<Preview />} />
       <Route path="/account" element={<Account />} />
       <Route path="/settings" element={<Settings />} />
