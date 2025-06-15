@@ -26,16 +26,16 @@ import { Cog, Bell, Link as LinkIcon, Accessibility, Info } from 'lucide-react';
 import { toast } from "sonner";
 import { supabase } from '@/integrations/supabase/client';
 import KeyboardShortcutsDialog from '@/components/KeyboardShortcutsDialog';
+import { type Provider } from '@supabase/supabase-js';
 
 type Font = 'inter' | 'roboto' | 'playfair';
 type PreviewLayout = 'split' | 'modal';
 type ColorTheme = 'violet' | 'rose' | 'emerald' | 'sky';
 
-const providerMap: { [key: string]: 'github' | 'google' | 'dropbox' | 'linkedin_oidc' } = {
+const providerMap: { [key: string]: Provider } = {
   'LinkedIn': 'linkedin_oidc',
   'GitHub': 'github',
-  'Google Drive': 'google',
-  'Dropbox': 'dropbox'
+  'Google': 'google',
 };
 
 const Settings = () => {
@@ -310,7 +310,7 @@ const Settings = () => {
                 <CardDescription>Connect with your favorite platforms.</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                 {['LinkedIn', 'GitHub', 'Google Drive', 'Dropbox'].map(platform => (
+                 {Object.keys(providerMap).map(platform => (
                     <div key={platform} className="flex items-center justify-between p-4 border rounded-lg">
                         <div className="flex items-center gap-4">
                             <div className="h-8 w-8 bg-muted rounded-full"></div>
