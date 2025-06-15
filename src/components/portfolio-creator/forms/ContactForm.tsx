@@ -1,0 +1,3 @@
+
+const ContactForm = () => <div className="p-4 bg-muted rounded-md text-center text-muted-foreground">Contact form will be here.</div>;
+export default ContactForm;
