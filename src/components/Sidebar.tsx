@@ -31,7 +31,7 @@ const Sidebar = () => {
   const { open } = useSidebar();
 
   return (
-    <ShadcnSidebar>
+    <ShadcnSidebar collapsible="icon">
       <SidebarHeader className={cn("p-4 flex items-center", open ? "justify-between" : "justify-center")}>
           { open && <h1 className="text-2xl font-bold text-primary">Rezoomie</h1> }
           <SidebarTrigger />
@@ -41,8 +41,8 @@ const Sidebar = () => {
           {navItems.map((item) => (
             <SidebarMenuItem key={item.name}>
                 <SidebarMenuButton asChild isActive={location.pathname === item.path} tooltip={item.name}>
-                    <NavLink to={item.path} end>
-                        <item.icon />
+                    <NavLink to={item.path} end className="group">
+                        <item.icon className="group-hover:animate-wave-dance" />
                         <span>{item.name}</span>
                     </NavLink>
                 </SidebarMenuButton>
