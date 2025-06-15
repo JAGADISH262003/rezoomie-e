@@ -20,9 +20,9 @@ const QuickTips = () => {
             <CardContent>
                 <ul className="space-y-3">
                     {tips.map((tip, index) => (
-                        <li key={index}>
-                            <Link to={tip.link} className="story-link">
-                                <span className="text-sm text-muted-foreground group-hover:text-primary transition-colors">{tip.text}</span>
+                        <li key={index} className="group">
+                            <Link to={tip.link} className="text-sm text-muted-foreground group-hover:text-primary transition-colors">
+                                {tip.text}
                             </Link>
                         </li>
                     ))}

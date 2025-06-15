@@ -20,6 +20,7 @@ import { ThemeProvider } from "./components/ThemeProvider";
 import { AuthProvider } from "./contexts/AuthContext";
 import Auth from "./pages/Auth";
 import ProtectedRoute from "./components/ProtectedRoute";
+import BlogPost from "./pages/BlogPost";
 
 const queryClient = new QueryClient();
 
@@ -28,6 +29,7 @@ const AppRoutes = () => (
     <Routes>
       <Route path="/" element={<Home />} />
       <Route path="/templates" element={<Templates />} />
+      <Route path="/blog/:slug" element={<BlogPost />} />
 
       <Route element={<ProtectedRoute />}>
         <Route path="/resume-builder" element={<ResumeBuilder />} />
