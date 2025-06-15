@@ -1,3 +1,4 @@
+
 import { Button } from "@/components/ui/button";
 import { Save, RefreshCw, Maximize, Send } from "lucide-react";
 import { useFormContext } from "react-hook-form";
@@ -105,7 +106,7 @@ const ActionBar = () => {
         const yOffset = 0;
         
         pdf.addImage(canvas.toDataURL('image/png'), 'PNG', xOffset, yOffset, pdfWidth, pdfHeight);
-        const pdfBlob = pdf.getBlob();
+        const pdfBlob = pdf.output('blob');
         const resumeTitle = getValues('title') || 'resume';
         const fileName = `${resumeTitle.replace(/\s/g, '_')}.pdf`;
 
