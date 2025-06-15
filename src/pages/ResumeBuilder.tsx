@@ -8,15 +8,19 @@ import ResumeForm from "@/components/resume-builder/ResumeForm";
 import LivePreview from "@/components/resume-builder/LivePreview";
 import ActionBar from "@/components/resume-builder/ActionBar";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
+import { useLocation } from "react-router-dom";
 
 const ResumeBuilder = () => {
+  const location = useLocation();
+  const existingResume = location.state?.resume as Resume | undefined;
+
   const methods = useForm<Resume>({
     resolver: zodResolver(resumeSchema),
-    defaultValues: dummyResume,
+    defaultValues: existingResume || dummyResume,
   });
 
   const onSubmit = (data: Resume) => {
-    console.log(data);
+    console.log("Resume Saved:", data);
     // Handle form submission
   };
 

@@ -6,10 +6,14 @@ import { Button } from "@/components/ui/button";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-const LivePreview = () => {
+interface LivePreviewProps {
+  isPreviewOnly?: boolean;
+}
+
+const LivePreview = ({ isPreviewOnly = false }: LivePreviewProps) => {
   const { watch } = useFormContext<Resume>();
   const resumeData = watch();
-  const { personalInfo, summary, experience, education, skills, projects, certifications, customSections } = resumeData;
+  const { personalInfo, summary, experience, education, skills, projects, certifications, customSections } = resumeData || {};
 
   const [template, setTemplate] = useState('modern');
   const [themeColor, setThemeColor] = useState('blue');
@@ -24,26 +28,28 @@ const LivePreview = () => {
 
   return (
     <div className="h-full flex flex-col gap-4">
-      <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-card border rounded-lg print:hidden">
-          <Select defaultValue={template} onValueChange={setTemplate}>
-            <SelectTrigger className="w-full sm:w-[180px]">
-              <SelectValue placeholder="Template" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="modern">Modern (ATS-Friendly)</SelectItem>
-              <SelectItem value="classic">Classic (Serif)</SelectItem>
-              <SelectItem value="creative" disabled>Creative</SelectItem>
-            </SelectContent>
-          </Select>
-          <div className="flex items-center gap-2">
-            <p className="text-sm text-muted-foreground">Color:</p>
-            <Button variant="outline" size="icon" className={cn("w-8 h-8 bg-blue-500 hover:bg-blue-600 border-blue-600 rounded-full", { 'ring-2 ring-offset-2 ring-ring': themeColor === 'blue' })} onClick={() => setThemeColor('blue')} />
-            <Button variant="outline" size="icon" className={cn("w-8 h-8 bg-green-500 hover:bg-green-600 border-green-600 rounded-full", { 'ring-2 ring-offset-2 ring-ring': themeColor === 'green' })} onClick={() => setThemeColor('green')} />
-            <Button variant="outline" size="icon" className={cn("w-8 h-8 bg-purple-500 hover:bg-purple-600 border-purple-600 rounded-full", { 'ring-2 ring-offset-2 ring-ring': themeColor === 'purple' })} onClick={() => setThemeColor('purple')} />
-          </div>
-      </div>
-      <div id="resume-preview-container" className="flex-1 bg-background p-8 rounded-lg border overflow-y-auto shadow-inner print:p-0 print:border-none print:shadow-none">
-          <div id="resume-paper" className={cn("max-w-[8.5in] mx-auto bg-white text-black p-12 aspect-[8.5/11] text-sm print:shadow-none print:mx-0 print:max-w-full print:p-4 print:aspect-auto", { 'font-serif': template === 'classic' })}>
+      {!isPreviewOnly && (
+        <div className="flex flex-col sm:flex-row items-center gap-4 p-4 bg-card border rounded-lg print:hidden">
+            <Select defaultValue={template} onValueChange={setTemplate}>
+              <SelectTrigger className="w-full sm:w-[180px]">
+                <SelectValue placeholder="Template" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="modern">Modern (ATS-Friendly)</SelectItem>
+                <SelectItem value="classic">Classic (Serif)</SelectItem>
+                <SelectItem value="creative" disabled>Creative</SelectItem>
+              </SelectContent>
+            </Select>
+            <div className="flex items-center gap-2">
+              <p className="text-sm text-muted-foreground">Color:</p>
+              <Button variant="outline" size="icon" className={cn("w-8 h-8 bg-blue-500 hover:bg-blue-600 border-blue-600 rounded-full", { 'ring-2 ring-offset-2 ring-ring': themeColor === 'blue' })} onClick={() => setThemeColor('blue')} />
+              <Button variant="outline" size="icon" className={cn("w-8 h-8 bg-green-500 hover:bg-green-600 border-green-600 rounded-full", { 'ring-2 ring-offset-2 ring-ring': themeColor === 'green' })} onClick={() => setThemeColor('green')} />
+              <Button variant="outline" size="icon" className={cn("w-8 h-8 bg-purple-500 hover:bg-purple-600 border-purple-600 rounded-full", { 'ring-2 ring-offset-2 ring-ring': themeColor === 'purple' })} onClick={() => setThemeColor('purple')} />
+            </div>
+        </div>
+      )}
+      <div id="resume-preview-container" className={cn("flex-1 bg-background p-8 rounded-lg border overflow-y-auto shadow-inner print:p-0 print:border-none print:shadow-none", isPreviewOnly && "p-0 border-none shadow-none bg-transparent")}>
+          <div id="resume-paper" className={cn("max-w-[8.5in] mx-auto bg-white text-black p-12 aspect-[8.5/11] text-sm print:shadow-none print:mx-0 print:max-w-full print:p-4 print:aspect-auto", { 'font-serif': template === 'classic' }, isPreviewOnly && "h-full scale-90 origin-top shadow-lg")}>
             <header className="text-center mb-8">
                 <h1 className="text-4xl font-bold tracking-tight">{personalInfo?.name || 'Your Name'}</h1>
                 {personalInfo?.jobTitle && <p className="text-xl text-gray-600 font-medium mt-1">{personalInfo.jobTitle}</p>}

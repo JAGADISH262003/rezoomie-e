@@ -32,11 +32,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
   AlertDialogTrigger,
-} from "@/components/ui/alert-dialog"
+} from "@/components/ui/alert-dialog";
+import { Link, useNavigate } from 'react-router-dom';
+import ResumePreviewDialog from '@/components/ResumePreviewDialog';
 
 
 // --- Resume Card for Grid View ---
-const ResumeCard = ({ resume }: { resume: Resume }) => (
+const ResumeCard = ({ resume, onEdit, onPreview }: { resume: Resume; onEdit: () => void; onPreview: () => void; }) => (
   <Card className="flex flex-col hover:shadow-lg transition-shadow duration-300">
     <CardHeader>
       <div className="flex justify-between items-start">
@@ -56,8 +58,8 @@ const ResumeCard = ({ resume }: { resume: Resume }) => (
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-            <DropdownMenuItem><Eye className="mr-2 h-4 w-4" /> Preview</DropdownMenuItem>
+            <DropdownMenuItem onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+            <DropdownMenuItem onClick={onPreview}><Eye className="mr-2 h-4 w-4" /> Preview</DropdownMenuItem>
             <DropdownMenuItem><Download className="mr-2 h-4 w-4" /> Download</DropdownMenuItem>
             <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -79,14 +81,14 @@ const ResumeCard = ({ resume }: { resume: Resume }) => (
       </div>
     </CardContent>
     <CardFooter className="flex gap-2">
-      <Button variant="outline" size="sm" className="w-full"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
-      <Button size="sm" className="w-full"><Eye className="mr-2 h-4 w-4" /> Preview</Button>
+      <Button variant="outline" size="sm" className="w-full" onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+      <Button size="sm" className="w-full" onClick={onPreview}><Eye className="mr-2 h-4 w-4" /> Preview</Button>
     </CardFooter>
   </Card>
 );
 
 // --- Resume Item for List View ---
-const ResumeListItem = ({ resume }: { resume: Resume }) => (
+const ResumeListItem = ({ resume, onEdit, onPreview }: { resume: Resume; onEdit: () => void; onPreview: () => void; }) => (
     <Card className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
       <div className="flex items-center gap-4 flex-1 truncate">
         <FileText className="h-6 w-6 text-primary shrink-0" />
@@ -102,15 +104,15 @@ const ResumeListItem = ({ resume }: { resume: Resume }) => (
         ))}
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" className="hidden sm:inline-flex"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
-        <Button variant="ghost" size="sm" className="hidden sm:inline-flex"><Eye className="mr-2 h-4 w-4" /> Preview</Button>
+        <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+        <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={onPreview}><Eye className="mr-2 h-4 w-4" /> Preview</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="shrink-0"><MoreVertical className="h-4 w-4" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem className="sm:hidden"><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-            <DropdownMenuItem className="sm:hidden"><Eye className="mr-2 h-4 w-4" /> Preview</DropdownMenuItem>
+            <DropdownMenuItem className="sm:hidden" onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+            <DropdownMenuItem className="sm:hidden" onClick={onPreview}><Eye className="mr-2 h-4 w-4" /> Preview</DropdownMenuItem>
             <DropdownMenuItem><Download className="mr-2 h-4 w-4" /> Download</DropdownMenuItem>
             <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
             <DropdownMenuSeparator />
@@ -130,6 +132,16 @@ const ResumeListItem = ({ resume }: { resume: Resume }) => (
 const MyResumes = () => {
   const [resumes, setResumes] = useState<Resume[]>(dummyResumes);
   const [view, setView] = useState<'grid' | 'list'>('grid');
+  const navigate = useNavigate();
+  const [previewingResume, setPreviewingResume] = useState<Resume | null>(null);
+
+  const handleEdit = (resume: Resume) => {
+    navigate('/resume-builder', { state: { resume } });
+  };
+
+  const handlePreview = (resume: Resume) => {
+    setPreviewingResume(resume);
+  };
   
   if (resumes.length === 0) {
     return (
@@ -154,8 +166,10 @@ const MyResumes = () => {
               <p className="text-muted-foreground">View, manage, and organize all your created resumes.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> New Resume
+            <Button asChild>
+              <Link to="/resume-builder">
+                <PlusCircle className="mr-2 h-4 w-4" /> New Resume
+              </Link>
             </Button>
           </div>
         </header>
@@ -186,8 +200,8 @@ const MyResumes = () => {
         <div className={cn("gap-6", view === 'grid' ? 'grid md:grid-cols-2 lg:grid-cols-3' : 'flex flex-col')}>
           {resumes.map(resume =>
             view === 'grid' 
-                ? <ResumeCard key={resume.title} resume={resume} /> 
-                : <ResumeListItem key={resume.title} resume={resume} />
+                ? <ResumeCard key={resume.title} resume={resume} onEdit={() => handleEdit(resume)} onPreview={() => handlePreview(resume)} /> 
+                : <ResumeListItem key={resume.title} resume={resume} onEdit={() => handleEdit(resume)} onPreview={() => handlePreview(resume)} />
           )}
         </div>
         
@@ -201,6 +215,8 @@ const MyResumes = () => {
           </PaginationContent>
         </Pagination>
       </div>
+
+      <ResumePreviewDialog resume={previewingResume} onOpenChange={() => setPreviewingResume(null)} />
 
        <AlertDialogContent>
         <AlertDialogHeader>
