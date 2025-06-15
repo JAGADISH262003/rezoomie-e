@@ -33,9 +33,13 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { Link, useNavigate } from 'react-router-dom';
+import { useToast } from '@/components/ui/use-toast';
+import { v4 as uuidv4 } from 'uuid';
+import PortfolioPreviewDialog from '@/components/PortfolioPreviewDialog';
 
 // --- Portfolio Card for Grid View ---
-const PortfolioCard = ({ portfolio }: { portfolio: Portfolio }) => (
+const PortfolioCard = ({ portfolio, onEdit, onView, onCopyLink, onDuplicate, onDelete }: { portfolio: Portfolio; onEdit: () => void; onView: () => void; onCopyLink: () => void; onDuplicate: () => void; onDelete: () => void; }) => (
   <Card className="flex flex-col hover:shadow-lg transition-shadow duration-300 overflow-hidden">
     <CardHeader className="p-0 border-b">
       <div className="aspect-video bg-muted">
@@ -61,13 +65,13 @@ const PortfolioCard = ({ portfolio }: { portfolio: Portfolio }) => (
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
-                <DropdownMenuItem><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-                <DropdownMenuItem><Eye className="mr-2 h-4 w-4" /> View</DropdownMenuItem>
-                <DropdownMenuItem><Link2 className="mr-2 h-4 w-4" /> Copy Link</DropdownMenuItem>
-                <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
+                <DropdownMenuItem onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+                <DropdownMenuItem onClick={onView}><Eye className="mr-2 h-4 w-4" /> View</DropdownMenuItem>
+                <DropdownMenuItem onClick={onCopyLink}><Link2 className="mr-2 h-4 w-4" /> Copy Link</DropdownMenuItem>
+                <DropdownMenuItem onClick={onDuplicate}><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <AlertDialogTrigger asChild>
-                    <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                    <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive" onClick={onDelete}>
                         <Trash2 className="mr-2 h-4 w-4" /> Delete
                     </DropdownMenuItem>
                 </AlertDialogTrigger>
@@ -84,14 +88,14 @@ const PortfolioCard = ({ portfolio }: { portfolio: Portfolio }) => (
         </div>
     </CardContent>
     <CardFooter className="flex gap-2">
-      <Button variant="outline" size="sm" className="w-full"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
-      <Button size="sm" className="w-full"><Eye className="mr-2 h-4 w-4" /> View</Button>
+      <Button variant="outline" size="sm" className="w-full" onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+      <Button size="sm" className="w-full" onClick={onView}><Eye className="mr-2 h-4 w-4" /> View</Button>
     </CardFooter>
   </Card>
 );
 
 // --- Portfolio Item for List View ---
-const PortfolioListItem = ({ portfolio }: { portfolio: Portfolio }) => (
+const PortfolioListItem = ({ portfolio, onEdit, onView, onCopyLink, onDuplicate, onDelete }: { portfolio: Portfolio; onEdit: () => void; onView: () => void; onCopyLink: () => void; onDuplicate: () => void; onDelete: () => void; }) => (
     <Card className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
       <div className="flex items-center gap-4 flex-1 truncate">
         <Briefcase className="h-6 w-6 text-primary shrink-0" />
@@ -107,20 +111,20 @@ const PortfolioListItem = ({ portfolio }: { portfolio: Portfolio }) => (
         ))}
       </div>
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="sm" className="hidden sm:inline-flex"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
-        <Button variant="ghost" size="sm" className="hidden sm:inline-flex"><Eye className="mr-2 h-4 w-4" /> View</Button>
+        <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+        <Button variant="ghost" size="sm" className="hidden sm:inline-flex" onClick={onView}><Eye className="mr-2 h-4 w-4" /> View</Button>
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
             <Button variant="ghost" size="icon" className="shrink-0"><MoreVertical className="h-4 w-4" /></Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem className="sm:hidden"><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
-            <DropdownMenuItem className="sm:hidden"><Eye className="mr-2 h-4 w-4" /> View</DropdownMenuItem>
-            <DropdownMenuItem><Link2 className="mr-2 h-4 w-4" /> Copy Link</DropdownMenuItem>
-            <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
+            <DropdownMenuItem className="sm:hidden" onClick={onEdit}><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+            <DropdownMenuItem className="sm:hidden" onClick={onView}><Eye className="mr-2 h-4 w-4" /> View</DropdownMenuItem>
+            <DropdownMenuItem onClick={onCopyLink}><Link2 className="mr-2 h-4 w-4" /> Copy Link</DropdownMenuItem>
+            <DropdownMenuItem onClick={onDuplicate}><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
             <DropdownMenuSeparator />
              <AlertDialogTrigger asChild>
-                <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive" onClick={onDelete}>
                     <Trash2 className="mr-2 h-4 w-4" /> Delete
                 </DropdownMenuItem>
             </AlertDialogTrigger>
@@ -134,6 +138,52 @@ const PortfolioListItem = ({ portfolio }: { portfolio: Portfolio }) => (
 const MyPortfolios = () => {
   const [portfolios, setPortfolios] = useState<Portfolio[]>(dummyPortfolios);
   const [view, setView] = useState<'grid' | 'list'>('grid');
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [previewingPortfolio, setPreviewingPortfolio] = useState<Portfolio | null>(null);
+  const [deletingPortfolio, setDeletingPortfolio] = useState<Portfolio | null>(null);
+
+  const handleEdit = (portfolio: Portfolio) => {
+    navigate('/portfolio-creator', { state: { portfolio } });
+  };
+
+  const handlePreview = (portfolio: Portfolio) => {
+    setPreviewingPortfolio(portfolio);
+  };
+  
+  const handleCopyLink = (portfolio: Portfolio) => {
+    const url = `${window.location.origin}/portfolios/${portfolio.slug}`;
+    navigator.clipboard.writeText(url);
+    toast({
+      title: "Link Copied!",
+      description: "Portfolio link copied. Note: A public page for this link is needed.",
+    });
+  };
+
+  const handleDuplicate = (portfolioToDuplicate: Portfolio) => {
+    const newPortfolio: Portfolio = {
+      ...portfolioToDuplicate,
+      id: uuidv4(),
+      title: `${portfolioToDuplicate.title} (Copy)`,
+      slug: `${portfolioToDuplicate.slug}-copy-${uuidv4().slice(0,4)}`,
+    };
+    setPortfolios(prev => [newPortfolio, ...prev]);
+    toast({
+      title: "Portfolio Duplicated",
+      description: `"${portfolioToDuplicate.title}" has been copied.`,
+    });
+  };
+
+  const handleDeleteConfirm = () => {
+    if (!deletingPortfolio) return;
+    setPortfolios(prev => prev.filter(p => p.id !== deletingPortfolio.id));
+    toast({
+      title: "Portfolio Deleted",
+      description: `"${deletingPortfolio.title}" has been permanently deleted.`,
+      variant: "destructive",
+    });
+    setDeletingPortfolio(null);
+  };
   
   if (portfolios.length === 0) {
     return (
@@ -158,8 +208,10 @@ const MyPortfolios = () => {
               <p className="text-muted-foreground">Showcase your best work. Manage your portfolios here.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Button>
-              <PlusCircle className="mr-2 h-4 w-4" /> New Portfolio
+            <Button asChild>
+              <Link to="/portfolio-creator">
+                <PlusCircle className="mr-2 h-4 w-4" /> New Portfolio
+              </Link>
             </Button>
           </div>
         </header>
@@ -190,8 +242,8 @@ const MyPortfolios = () => {
         <div className={cn("gap-6", view === 'grid' ? 'grid md:grid-cols-2 lg:grid-cols-3' : 'flex flex-col')}>
           {portfolios.map(portfolio =>
             view === 'grid' 
-                ? <PortfolioCard key={portfolio.slug} portfolio={portfolio} /> 
-                : <PortfolioListItem key={portfolio.slug} portfolio={portfolio} />
+                ? <PortfolioCard key={portfolio.id} portfolio={portfolio} onEdit={() => handleEdit(portfolio)} onView={() => handlePreview(portfolio)} onCopyLink={() => handleCopyLink(portfolio)} onDuplicate={() => handleDuplicate(portfolio)} onDelete={() => setDeletingPortfolio(portfolio)} /> 
+                : <PortfolioListItem key={portfolio.id} portfolio={portfolio} onEdit={() => handleEdit(portfolio)} onView={() => handlePreview(portfolio)} onCopyLink={() => handleCopyLink(portfolio)} onDuplicate={() => handleDuplicate(portfolio)} onDelete={() => setDeletingPortfolio(portfolio)} />
           )}
         </div>
         
@@ -206,17 +258,19 @@ const MyPortfolios = () => {
         </Pagination>
       </div>
 
+       <PortfolioPreviewDialog portfolio={previewingPortfolio} onOpenChange={() => setPreviewingPortfolio(null)} />
+
        <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
           <AlertDialogDescription>
-            This action cannot be undone. This will permanently delete your
-            portfolio and remove your data from our servers.
+            This action cannot be undone. This will permanently delete "{deletingPortfolio?.title}"
+            and remove your data from our servers.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+          <AlertDialogCancel onClick={() => setDeletingPortfolio(null)}>Cancel</AlertDialogCancel>
+          <AlertDialogAction onClick={handleDeleteConfirm} className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

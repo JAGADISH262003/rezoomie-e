@@ -10,15 +10,19 @@ import ActionBar from "@/components/portfolio-creator/ActionBar";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Toaster } from "@/components/ui/sonner";
 import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 
 const PortfolioCreator = () => {
+  const location = useLocation();
+  const portfolioToEdit = location.state?.portfolio as Portfolio | undefined;
+
   const methods = useForm<Portfolio>({
     resolver: zodResolver(portfolioSchema),
-    defaultValues: dummyPortfolio,
+    defaultValues: portfolioToEdit || dummyPortfolio,
   });
 
-  const [portfolioId, setPortfolioId] = useState<string | null>(null);
-  const [isPublished, setIsPublished] = useState(false);
+  const [portfolioId, setPortfolioId] = useState<string | null>(portfolioToEdit?.id || null);
+  const [isPublished, setIsPublished] = useState(portfolioToEdit?.status === 'Published');
 
   const onSubmit = (data: Portfolio) => {
     console.log("Portfolio data:", data);

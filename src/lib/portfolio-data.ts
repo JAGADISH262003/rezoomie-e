@@ -1,5 +1,5 @@
-
 import { z } from 'zod';
+import { v4 as uuidv4 } from 'uuid';
 
 export const portfolioProjectSchema = z.object({
   id: z.string(),
@@ -10,6 +10,7 @@ export const portfolioProjectSchema = z.object({
 });
 
 export const portfolioSchema = z.object({
+  id: z.string(),
   title: z.string().min(1, "Portfolio title is required"),
   slug: z.string().min(1, "URL slug is required"),
   status: z.enum(['Draft', 'Published']),
@@ -29,6 +30,7 @@ export type Portfolio = z.infer<typeof portfolioSchema>;
 export type PortfolioProject = z.infer<typeof portfolioProjectSchema>;
 
 export const dummyPortfolio: Portfolio = {
+  id: "a1b2c3d4-e5f6-a1b2-c3d4-e5f6a1b2c3d4",
   title: "My Awesome Portfolio",
   slug: "my-awesome-portfolio",
   status: "Published",
@@ -60,9 +62,10 @@ export const dummyPortfolio: Portfolio = {
 };
 
 export const dummyPortfolios: Portfolio[] = [
-  { ...dummyPortfolio, title: "Design Portfolio 2025", slug: "design-portfolio-2025" },
+  { ...dummyPortfolio, id: uuidv4(), title: "Design Portfolio 2025", slug: "design-portfolio-2025" },
   {
     ...dummyPortfolio,
+    id: uuidv4(),
     title: "Developer Showcase",
     slug: "developer-showcase",
     status: "Draft",
@@ -71,6 +74,7 @@ export const dummyPortfolios: Portfolio[] = [
   },
   {
     ...dummyPortfolio,
+    id: uuidv4(),
     title: "Freelancer Work",
     slug: "freelancer-work",
     status: "Published",
@@ -78,6 +82,7 @@ export const dummyPortfolios: Portfolio[] = [
   },
   {
     ...dummyPortfolio,
+    id: uuidv4(),
     title: "Photography Collection",
     slug: "photography-collection",
     status: "Draft",
