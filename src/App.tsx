@@ -1,4 +1,4 @@
-
+import { useEffect } from "react";
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -55,23 +55,50 @@ const AppRoutes = () => (
   </Layout>
 );
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
-      <TooltipProvider>
-        <Toaster />
-        <Sonner />
-        <BrowserRouter>
-          <AuthProvider>
-            <Routes>
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/*" element={<AppRoutes />} />
-            </Routes>
-          </AuthProvider>
-        </BrowserRouter>
-      </TooltipProvider>
-    </ThemeProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  useEffect(() => {
+    // Apply settings from localStorage on load
+    const root = window.document.documentElement;
+
+    const font = localStorage.getItem('app-font') || 'inter';
+    root.classList.add(`font-${font}`);
+
+    const colorTheme = localStorage.getItem('app-color-theme') || 'violet';
+    root.classList.add(`theme-${colorTheme}`);
+
+    const fontSize = localStorage.getItem('app-font-size') || '2';
+    const sizes = ['text-sm', 'text-base', 'text-lg', 'text-xl'];
+    root.classList.add(sizes[parseInt(fontSize) - 1]);
+
+    if (localStorage.getItem('app-high-contrast') === 'true') {
+      root.classList.add('high-contrast');
+    }
+    if (localStorage.getItem('app-reduce-motion') === 'true') {
+      root.classList.add('reduce-motion');
+    }
+    if (localStorage.getItem('app-screen-reader-mode') === 'true') {
+      root.classList.add('sr-mode');
+    }
+  }, []);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <AuthProvider>
+              <Routes>
+                <Route path="/auth" element={<Auth />} />
+                <Route path="/*" element={<AppRoutes />} />
+              </Routes>
+            </AuthProvider>
+          </BrowserRouter>
+        </TooltipProvider>
+      </ThemeProvider>
+    </QueryClientProvider>
+  );
+}
 
 export default App;

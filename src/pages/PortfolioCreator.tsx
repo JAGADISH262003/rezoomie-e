@@ -11,6 +11,8 @@ import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/componen
 import { Toaster } from "@/components/ui/sonner";
 import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
+import PortfolioPreviewDialog from "@/components/PortfolioPreviewDialog";
+import { Button } from "@/components/ui/button";
 
 const PortfolioCreator = () => {
   const location = useLocation();
@@ -23,6 +25,10 @@ const PortfolioCreator = () => {
 
   const [portfolioId, setPortfolioId] = useState<string | null>(portfolioToEdit?.id || null);
   const [isPublished, setIsPublished] = useState(portfolioToEdit?.status === 'Published');
+  
+  const [previewLayout, setPreviewLayout] = useState(localStorage.getItem('app-preview-layout') || 'split');
+  const [showPreview, setShowPreview] = useState(false);
+  const portfolioData = methods.watch();
 
   const onSubmit = (data: Portfolio) => {
     console.log("Portfolio data:", data);
@@ -48,24 +54,39 @@ const PortfolioCreator = () => {
           setIsPublished={setIsPublished}
         />
         <main className="flex-1 overflow-hidden">
-          <ResizablePanelGroup direction="horizontal" className="h-full">
-            <ResizablePanel defaultSize={45} minSize={30}>
-              <div className="flex flex-col gap-6 p-6 h-full overflow-y-auto">
+          {previewLayout === 'split' ? (
+            <ResizablePanelGroup direction="horizontal" className="h-full">
+              <ResizablePanel defaultSize={45} minSize={30}>
+                <div className="flex flex-col gap-6 p-6 h-full overflow-y-auto">
+                  <PortfolioMetadata />
+                  <PortfolioEditor />
+                </div>
+              </ResizablePanel>
+              <ResizableHandle withHandle />
+              <ResizablePanel defaultSize={55} minSize={30}>
+                  <div className="p-6 h-full">
+                      <LivePreview />
+                  </div>
+              </ResizablePanel>
+            </ResizablePanelGroup>
+          ) : (
+             <div className="flex flex-col gap-6 p-6 h-full overflow-y-auto">
                 <PortfolioMetadata />
                 <PortfolioEditor />
-              </div>
-            </ResizablePanel>
-            <ResizableHandle withHandle />
-            <ResizablePanel defaultSize={55} minSize={30}>
-                <div className="p-6 h-full">
-                    <LivePreview />
+                <div className="py-4">
+                  <Button type="button" onClick={() => setShowPreview(true)}>
+                    Preview in Modal
+                  </Button>
                 </div>
-            </ResizablePanel>
-          </ResizablePanelGroup>
+             </div>
+          )}
         </main>
         <ActionBar portfolioId={portfolioId} isPublished={isPublished} />
         <Toaster />
       </form>
+      {previewLayout === 'modal' && (
+        <PortfolioPreviewDialog portfolio={portfolioData} onOpenChange={setShowPreview} />
+      )}
     </FormProvider>
   );
 };

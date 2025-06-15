@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto+Mono:wght@400;700&family=Playfair+Display:wght@400;700&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -36,6 +38,12 @@
     --sidebar-ring: 260 85% 65%;
   }
 
+  /* Color themes */
+  .theme-violet { --primary: 260 85% 65%; --ring: 260 85% 65%; }
+  .theme-rose { --primary: 350 89% 60%; --ring: 350 89% 60%; }
+  .theme-emerald { --primary: 158 83% 43%; --ring: 158 83% 43%; }
+  .theme-sky { --primary: 204 91% 53%; --ring: 204 91% 53%; }
+
   .dark {
     --background: 240 10% 10%;
     --foreground: 220 15% 85%;
@@ -64,6 +72,41 @@
     --sidebar-accent-foreground: 220 15% 95%;
     --sidebar-border: 240 3.7% 15.9%;
     --sidebar-ring: 260 85% 70%;
+  }
+
+  .dark .theme-violet { --primary: 260 85% 70%; --ring: 260 85% 70%; }
+  .dark .theme-rose { --primary: 350 92% 70%; --ring: 350 92% 70%; }
+  .dark .theme-emerald { --primary: 158 80% 53%; --ring: 158 80% 53%; }
+  .dark .theme-sky { --primary: 204 95% 63%; --ring: 204 95% 63%; }
+
+  /* Accessibility styles */
+  .high-contrast {
+    --background: 220 20% 100%;
+    --foreground: 220 15% 5%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 15% 5%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 220 15% 5%;
+    --muted-foreground: 215.4 16.3% 30%;
+    --border: 214.3 31.8% 75%;
+  }
+
+  .dark.high-contrast {
+    --background: 240 10% 2%;
+    --foreground: 220 15% 98%;
+    --card: 240 10% 4%;
+    --card-foreground: 220 15% 98%;
+    --popover: 240 10% 4%;
+    --popover-foreground: 220 15% 98%;
+    --muted-foreground: 215 20.2% 80%;
+    --border: 217.2 32.6% 30%;
+  }
+
+  .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 

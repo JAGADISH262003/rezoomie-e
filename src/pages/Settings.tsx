@@ -1,4 +1,4 @@
-
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,8 +23,100 @@ import {
 } from "@/components/ui/breadcrumb";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { Cog, Bell, Link as LinkIcon, Accessibility, Info } from 'lucide-react';
+import { toast } from "sonner";
+import { supabase } from '@/integrations/supabase/client';
+import KeyboardShortcutsDialog from '@/components/KeyboardShortcutsDialog';
+
+type Font = 'inter' | 'roboto' | 'playfair';
+type PreviewLayout = 'split' | 'modal';
+type ColorTheme = 'violet' | 'rose' | 'emerald' | 'sky';
+
+const providerMap: { [key: string]: 'github' | 'google' | 'dropbox' | 'linkedin_oidc' } = {
+  'LinkedIn': 'linkedin_oidc',
+  'GitHub': 'github',
+  'Google Drive': 'google',
+  'Dropbox': 'dropbox'
+};
 
 const Settings = () => {
+  // --- STATE MANAGEMENT ---
+  // Appearance
+  const [font, setFont] = useState<Font>(() => (localStorage.getItem('app-font') as Font) || 'inter');
+  const [colorTheme, setColorTheme] = useState<ColorTheme>(() => (localStorage.getItem('app-color-theme') as ColorTheme) || 'violet');
+  const [previewLayout, setPreviewLayout] = useState<PreviewLayout>(() => (localStorage.getItem('app-preview-layout') as PreviewLayout) || 'split');
+
+  // Accessibility
+  const [fontSize, setFontSize] = useState(() => parseInt(localStorage.getItem('app-font-size') || '2', 10));
+  const [highContrast, setHighContrast] = useState(() => localStorage.getItem('app-high-contrast') === 'true');
+  const [reduceMotion, setReduceMotion] = useState(() => localStorage.getItem('app-reduce-motion') === 'true');
+  const [screenReader, setScreenReader] = useState(() => localStorage.getItem('app-screen-reader-mode') === 'true');
+  const [showShortcuts, setShowShortcuts] = useState(false);
+
+  // --- EFFECTS TO APPLY SETTINGS ---
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('font-inter', 'font-roboto', 'font-playfair');
+    root.classList.add(`font-${font}`);
+    localStorage.setItem('app-font', font);
+  }, [font]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.classList.remove('theme-violet', 'theme-rose', 'theme-emerald', 'theme-sky');
+    root.classList.add(`theme-${colorTheme}`);
+    localStorage.setItem('app-color-theme', colorTheme);
+  }, [colorTheme]);
+  
+  useEffect(() => {
+    localStorage.setItem('app-preview-layout', previewLayout);
+  }, [previewLayout]);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    const sizes = ['text-sm', 'text-base', 'text-lg', 'text-xl'];
+    root.classList.remove(...sizes);
+    root.classList.add(sizes[fontSize - 1]);
+    localStorage.setItem('app-font-size', String(fontSize));
+  }, [fontSize]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('high-contrast', highContrast);
+    localStorage.setItem('app-high-contrast', String(highContrast));
+  }, [highContrast]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('reduce-motion', reduceMotion);
+    localStorage.setItem('app-reduce-motion', String(reduceMotion));
+  }, [reduceMotion]);
+
+  useEffect(() => {
+    document.documentElement.classList.toggle('sr-mode', screenReader);
+    localStorage.setItem('app-screen-reader-mode', String(screenReader));
+  }, [screenReader]);
+
+  // --- HANDLERS ---
+  const handleApplyTheme = () => {
+    toast.success("Appearance settings applied!");
+  };
+
+  const handleConnect = async (platform: string) => {
+    const provider = providerMap[platform];
+    if (!provider) return;
+
+    toast.info(`Redirecting to ${platform} for authentication...`);
+    const { error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: {
+            redirectTo: window.location.href,
+        }
+    });
+    if (error) {
+        toast.error(`Failed to connect with ${platform}`, {
+            description: error.message,
+        });
+    }
+  };
+
   return (
     <div className="space-y-8 max-w-6xl mx-auto">
       <header className="space-y-2">
@@ -133,7 +225,7 @@ const Settings = () => {
                 </div>
                 <div className="flex items-center justify-between">
                   <Label htmlFor="font-family">Font Family</Label>
-                   <Select defaultValue="inter">
+                   <Select value={font} onValueChange={(v) => setFont(v as Font)}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Select a font" />
                     </SelectTrigger>
@@ -147,15 +239,15 @@ const Settings = () => {
                 <div className="flex items-center justify-between">
                   <Label>Primary Color</Label>
                   <div className="flex gap-2">
-                    <Button size="icon" className="h-8 w-8 rounded-full bg-primary" />
-                    <Button size="icon" className="h-8 w-8 rounded-full bg-rose-500" />
-                    <Button size="icon" className="h-8 w-8 rounded-full bg-emerald-500" />
-                    <Button size="icon" className="h-8 w-8 rounded-full bg-sky-500" />
+                    <Button size="icon" className="h-8 w-8 rounded-full bg-violet-500" onClick={() => setColorTheme('violet')} />
+                    <Button size="icon" className="h-8 w-8 rounded-full bg-rose-500" onClick={() => setColorTheme('rose')} />
+                    <Button size="icon" className="h-8 w-8 rounded-full bg-emerald-500" onClick={() => setColorTheme('emerald')} />
+                    <Button size="icon" className="h-8 w-8 rounded-full bg-sky-500" onClick={() => setColorTheme('sky')} />
                   </div>
                 </div>
                  <div className="flex items-center justify-between">
                   <Label>Preview Layout Style</Label>
-                   <Select defaultValue="split">
+                   <Select value={previewLayout} onValueChange={(v) => setPreviewLayout(v as PreviewLayout)}>
                     <SelectTrigger className="w-[180px]">
                       <SelectValue placeholder="Select a layout" />
                     </SelectTrigger>
@@ -167,7 +259,7 @@ const Settings = () => {
                 </div>
               </CardContent>
               <CardFooter>
-                 <Button>Apply Theme</Button>
+                 <Button onClick={handleApplyTheme}>Apply Theme</Button>
               </CardFooter>
             </Card>
           </TabsContent>
@@ -224,7 +316,7 @@ const Settings = () => {
                             <div className="h-8 w-8 bg-muted rounded-full"></div>
                             <span className="font-medium">{platform}</span>
                         </div>
-                        <Button variant="outline">Connect</Button>
+                        <Button variant="outline" onClick={() => handleConnect(platform)}>Connect</Button>
                     </div>
                  ))}
               </CardContent>
@@ -243,7 +335,7 @@ const Settings = () => {
               <CardContent className="space-y-6">
                 <div className="space-y-2">
                     <Label>Font Size</Label>
-                    <Slider defaultValue={[2]} min={1} max={4} step={1} />
+                    <Slider value={[fontSize]} onValueChange={(v) => setFontSize(v[0])} min={1} max={4} step={1} />
                     <div className="flex justify-between text-xs text-muted-foreground">
                         <span>Small</span>
                         <span>Default</span>
@@ -256,24 +348,24 @@ const Settings = () => {
                         <Label>High Contrast</Label>
                         <p className="text-sm text-muted-foreground">Improve visibility and text readability.</p>
                     </div>
-                    <Switch id="high-contrast" />
+                    <Switch id="high-contrast" checked={highContrast} onCheckedChange={setHighContrast} />
                 </div>
                  <div className="flex items-center justify-between">
                     <div>
                         <Label>Reduce Motion</Label>
                         <p className="text-sm text-muted-foreground">Disable animations and transitions.</p>
                     </div>
-                    <Switch id="reduce-motion" />
+                    <Switch id="reduce-motion" checked={reduceMotion} onCheckedChange={setReduceMotion} />
                 </div>
                  <div className="flex items-center justify-between">
                     <div>
                         <Label>Screen Reader Mode</Label>
                         <p className="text-sm text-muted-foreground">Optimize for use with screen readers.</p>
                     </div>
-                    <Switch id="screen-reader" />
+                    <Switch id="screen-reader" checked={screenReader} onCheckedChange={setScreenReader} />
                 </div>
                 <div>
-                  <Button variant="outline">Keyboard Shortcuts</Button>
+                  <Button variant="outline" onClick={() => setShowShortcuts(true)}>Keyboard Shortcuts</Button>
                 </div>
               </CardContent>
             </Card>
@@ -314,6 +406,7 @@ const Settings = () => {
         <Button variant="ghost">Reset All Settings</Button>
         <Button>Save All Changes</Button>
       </div>
+      <KeyboardShortcutsDialog open={showShortcuts} onOpenChange={setShowShortcuts} />
     </div>
   );
 };
