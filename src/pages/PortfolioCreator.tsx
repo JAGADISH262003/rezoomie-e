@@ -9,13 +9,16 @@ import LivePreview from "@/components/portfolio-creator/LivePreview";
 import ActionBar from "@/components/portfolio-creator/ActionBar";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { Toaster } from "@/components/ui/sonner";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 const PortfolioCreator = () => {
   const methods = useForm<Portfolio>({
     resolver: zodResolver(portfolioSchema),
     defaultValues: dummyPortfolio,
   });
+
+  const [portfolioId, setPortfolioId] = useState<string | null>(null);
+  const [isPublished, setIsPublished] = useState(false);
 
   const onSubmit = (data: Portfolio) => {
     console.log("Portfolio data:", data);
@@ -34,7 +37,12 @@ const PortfolioCreator = () => {
   return (
     <FormProvider {...methods}>
       <form onSubmit={methods.handleSubmit(onSubmit)} className="flex flex-col h-screen overflow-hidden bg-muted/20">
-        <HeaderBar />
+        <HeaderBar 
+          portfolioId={portfolioId}
+          setPortfolioId={setPortfolioId}
+          isPublished={isPublished}
+          setIsPublished={setIsPublished}
+        />
         <main className="flex-1 overflow-hidden">
           <ResizablePanelGroup direction="horizontal" className="h-full">
             <ResizablePanel defaultSize={45} minSize={30}>
@@ -51,7 +59,7 @@ const PortfolioCreator = () => {
             </ResizablePanel>
           </ResizablePanelGroup>
         </main>
-        <ActionBar />
+        <ActionBar portfolioId={portfolioId} isPublished={isPublished} />
         <Toaster />
       </form>
     </FormProvider>

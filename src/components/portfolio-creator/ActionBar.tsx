@@ -1,56 +1,18 @@
 
 import { Button } from "@/components/ui/button";
-import { Save, RefreshCw, Maximize, Send } from "lucide-react";
+import { RefreshCw, Maximize, Share2 } from "lucide-react";
 import { useFormContext } from "react-hook-form";
 import { Portfolio, dummyPortfolio } from "@/lib/portfolio-data";
 import { useToast } from "@/components/ui/use-toast";
-import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
 
-const ActionBar = () => {
-  const { handleSubmit, reset, formState: { isSubmitting } } = useFormContext<Portfolio>();
+interface ActionBarProps {
+  portfolioId: string | null;
+  isPublished: boolean;
+}
+
+const ActionBar = ({ portfolioId, isPublished }: ActionBarProps) => {
+  const { reset, formState: { isSubmitting } } = useFormContext<Portfolio>();
   const { toast } = useToast();
-  const navigate = useNavigate();
-
-  const onSave = async (data: Portfolio, status: 'Draft' | 'Published') => {
-    const { data: { user } } = await supabase.auth.getUser();
-
-    if (!user) {
-      toast({
-        variant: "destructive",
-        title: "Authentication Error",
-        description: "You must be logged in to save your portfolio.",
-      });
-      return;
-    }
-
-    const { error } = await supabase
-      .from("portfolios")
-      .insert({
-        user_id: user.id,
-        title: data.title,
-        data: data as any,
-        status: status,
-      });
-
-    if (error) {
-      console.error(`Error saving portfolio as ${status}:`, error);
-      toast({
-        variant: "destructive",
-        title: "Save Failed",
-        description: `An error occurred while saving your portfolio.`,
-      });
-    } else {
-      toast({
-        title: `Portfolio ${status === 'Published' ? 'Published' : 'Saved'}!`,
-        description: `Your portfolio has been successfully ${status === 'Published' ? 'published' : 'saved'}.`,
-      });
-      navigate('/collection');
-    }
-  };
-
-  const handleSaveDraft = handleSubmit((data) => onSave(data, 'Draft'));
-  const handlePublish = handleSubmit((data) => onSave(data, 'Published'));
 
   const handleReset = () => {
     if (window.confirm("Are you sure you want to reset all fields? This will revert to the default portfolio data.")) {
@@ -82,13 +44,36 @@ const ActionBar = () => {
     }
   };
 
+  const handleShare = async () => {
+    const url = `${window.location.origin}/portfolios/${portfolioId}`;
+    const title = document.title;
+    const text = "Check out my new portfolio!";
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title,
+          text,
+          url,
+        });
+        toast({ title: "Shared successfully!" });
+      } catch (error) {
+        console.error("Error sharing:", error);
+        toast({
+          variant: "destructive",
+          title: "Sharing failed",
+          description: "Could not share the portfolio.",
+        });
+      }
+    } else {
+        navigator.clipboard.writeText(url);
+        toast({ title: "Link Copied!", description: "Portfolio link copied to clipboard." });
+    }
+  };
+
   return (
     <div className="fixed bottom-4 right-4 z-20">
       <div className="bg-card p-2 rounded-full shadow-lg border flex items-center gap-2">
-        <Button variant="default" size="icon" className="rounded-full h-12 w-12" onClick={handleSaveDraft} disabled={isSubmitting}>
-            {isSubmitting ? <RefreshCw className="animate-spin" /> : <Save />}
-            <span className="sr-only">Save Draft</span>
-        </Button>
         <Button variant="outline" size="icon" className="rounded-full h-12 w-12" onClick={handleReset} disabled={isSubmitting}>
             <RefreshCw />
             <span className="sr-only">Reset All</span>
@@ -97,9 +82,9 @@ const ActionBar = () => {
             <Maximize />
             <span className="sr-only">Preview Fullscreen</span>
         </Button>
-        <Button variant="secondary" size="icon" className="rounded-full h-12 w-12" onClick={handlePublish} disabled={isSubmitting}>
-            {isSubmitting ? <RefreshCw className="animate-spin" /> : <Send />}
-            <span className="sr-only">Publish</span>
+        <Button variant="secondary" size="icon" className="rounded-full h-12 w-12" onClick={handleShare} disabled={!isPublished}>
+            <Share2 />
+            <span className="sr-only">Share</span>
         </Button>
       </div>
     </div>
