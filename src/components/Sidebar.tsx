@@ -1,6 +1,6 @@
 
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, FileText, LayoutDashboard, LayoutTemplate, Files, Folder, PenSquare, Eye, User, Settings as SettingsIcon } from 'lucide-react';
+import { Home, FileText, LayoutDashboard, LayoutTemplate, Files, Folder, PenSquare, GalleryHorizontal, User, Settings as SettingsIcon } from 'lucide-react';
 import {
   Sidebar as ShadcnSidebar,
   SidebarContent,
@@ -21,7 +21,7 @@ const navItems = [
   { path: '/my-resumes', name: 'My Resumes', icon: Files },
   { path: '/my-portfolios', name: 'My Portfolios', icon: Folder },
   { path: '/editor', name: 'Editor', icon: PenSquare },
-  { path: '/preview', name: 'Preview', icon: Eye },
+  { path: '/collection', name: 'My Collection', icon: GalleryHorizontal },
   { path: '/account', name: 'Account', icon: User },
   { path: '/settings', name: 'Settings', icon: SettingsIcon },
 ];

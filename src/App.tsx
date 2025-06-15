@@ -13,7 +13,7 @@ import Templates from "./pages/Templates";
 import MyResumes from "./pages/MyResumes";
 import MyPortfolios from "./pages/MyPortfolios";
 import SmartEditor from "./pages/SmartEditor";
-import Preview from "./pages/Preview";
+import MyCollection from "./pages/MyCollection";
 import Account from "./pages/Account";
 import Settings from "./pages/Settings";
 import { ThemeProvider } from "./components/ThemeProvider";
@@ -30,7 +30,7 @@ const AppRoutes = () => (
       <Route path="/my-resumes" element={<MyResumes />} />
       <Route path="/my-portfolios" element={<MyPortfolios />} />
       <Route path="/editor" element={<SmartEditor />} />
-      <Route path="/preview" element={<Preview />} />
+      <Route path="/collection" element={<MyCollection />} />
       <Route path="/account" element={<Account />} />
       <Route path="/settings" element={<Settings />} />
       <Route path="*" element={<NotFound />} />
