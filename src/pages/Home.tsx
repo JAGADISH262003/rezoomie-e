@@ -7,6 +7,7 @@ import ActivitySummary from "@/components/home/ActivitySummary";
 import RecentActivity from "@/components/home/RecentActivity";
 import PinnedItems from "@/components/home/PinnedItems";
 import TemplateSpotlight from "@/components/home/TemplateSpotlight";
+import QuickTips from "@/components/home/QuickTips";
 
 const Home = () => {
   return (
@@ -45,8 +46,9 @@ const Home = () => {
             <div className="lg:col-span-2">
                 <PinnedItems />
             </div>
-            <div className="lg:col-span-1">
+            <div className="lg:col-span-1 flex flex-col gap-8">
                 <RecentActivity />
+                <QuickTips />
             </div>
         </div>
 
