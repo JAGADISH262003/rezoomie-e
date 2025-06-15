@@ -1,8 +1,49 @@
 
-import PlaceholderPage from '@/components/PlaceholderPage';
+import { FormProvider, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { resumeSchema, dummyResume, Resume } from "@/lib/resume-data";
+import HeaderBar from "@/components/resume-builder/HeaderBar";
+import ResumeMetadata from "@/components/resume-builder/ResumeMetadata";
+import ResumeForm from "@/components/resume-builder/ResumeForm";
+import LivePreview from "@/components/resume-builder/LivePreview";
+import ActionBar from "@/components/resume-builder/ActionBar";
+import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 
 const ResumeBuilder = () => {
-  return <PlaceholderPage title="Resume Builder" />;
+  const methods = useForm<Resume>({
+    resolver: zodResolver(resumeSchema),
+    defaultValues: dummyResume,
+  });
+
+  const onSubmit = (data: Resume) => {
+    console.log(data);
+    // Handle form submission
+  };
+
+  return (
+    <FormProvider {...methods}>
+      <form onSubmit={methods.handleSubmit(onSubmit)} className="flex flex-col h-screen overflow-hidden">
+        <HeaderBar />
+        <main className="flex-1 overflow-hidden">
+          <ResizablePanelGroup direction="horizontal" className="h-full">
+            <ResizablePanel defaultSize={50} minSize={30}>
+              <div className="flex flex-col gap-6 p-6 h-full overflow-y-auto">
+                <ResumeMetadata />
+                <ResumeForm />
+              </div>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={50} minSize={30}>
+                <div className="p-6 h-full">
+                    <LivePreview />
+                </div>
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </main>
+        <ActionBar />
+      </form>
+    </FormProvider>
+  );
 };
 
 export default ResumeBuilder;
