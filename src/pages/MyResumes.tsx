@@ -1,8 +1,222 @@
 
-import PlaceholderPage from '@/components/PlaceholderPage';
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { PlusCircle, Search, List, LayoutGrid, ChevronDown, FileText, MoreVertical, Edit, Eye, Download, Copy, Trash2 } from 'lucide-react';
+import { dummyResumes, Resume } from '@/lib/resume-data';
+import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationNext,
+  PaginationPrevious,
+} from "@/components/ui/pagination";
+import { cn } from '@/lib/utils';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
 
+
+// --- Resume Card for Grid View ---
+const ResumeCard = ({ resume }: { resume: Resume }) => (
+  <Card className="flex flex-col hover:shadow-lg transition-shadow duration-300">
+    <CardHeader>
+      <div className="flex justify-between items-start">
+        <div className="flex items-center gap-4">
+          <div className="bg-primary/10 p-3 rounded-lg">
+            <FileText className="w-6 h-6 text-primary" />
+          </div>
+          <div>
+            <CardTitle className="text-lg font-bold">{resume.title}</CardTitle>
+            <CardDescription>Last edited: 2 days ago</CardDescription>
+          </div>
+        </div>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="shrink-0">
+              <MoreVertical className="h-4 w-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+            <DropdownMenuItem><Eye className="mr-2 h-4 w-4" /> Preview</DropdownMenuItem>
+            <DropdownMenuItem><Download className="mr-2 h-4 w-4" /> Download</DropdownMenuItem>
+            <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <AlertDialogTrigger asChild>
+                <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                </DropdownMenuItem>
+            </AlertDialogTrigger>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </CardHeader>
+    <CardContent className="flex-grow">
+      <div className="flex gap-2 flex-wrap">
+        <Badge variant="secondary">Draft</Badge>
+        {resume.tags?.split(',').map((tag) => (
+          <Badge key={tag.trim()} variant="outline" className="font-normal">{tag.trim()}</Badge>
+        ))}
+      </div>
+    </CardContent>
+    <CardFooter className="flex gap-2">
+      <Button variant="outline" size="sm" className="w-full"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+      <Button size="sm" className="w-full"><Eye className="mr-2 h-4 w-4" /> Preview</Button>
+    </CardFooter>
+  </Card>
+);
+
+// --- Resume Item for List View ---
+const ResumeListItem = ({ resume }: { resume: Resume }) => (
+    <Card className="p-4 flex items-center justify-between hover:bg-muted/50 transition-colors">
+      <div className="flex items-center gap-4 flex-1 truncate">
+        <FileText className="h-6 w-6 text-primary shrink-0" />
+        <div className="truncate">
+          <p className="font-semibold truncate">{resume.title}</p>
+          <p className="text-sm text-muted-foreground">Last edited: 2 days ago</p>
+        </div>
+      </div>
+      <div className="hidden md:flex items-center gap-2 mx-4">
+        <Badge variant="secondary">Draft</Badge>
+        {resume.tags?.split(',').slice(0, 2).map((tag) => (
+          <Badge key={tag.trim()} variant="outline" className="font-normal">{tag.trim()}</Badge>
+        ))}
+      </div>
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="sm" className="hidden sm:inline-flex"><Edit className="mr-2 h-4 w-4" /> Edit</Button>
+        <Button variant="ghost" size="sm" className="hidden sm:inline-flex"><Eye className="mr-2 h-4 w-4" /> Preview</Button>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="shrink-0"><MoreVertical className="h-4 w-4" /></Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem className="sm:hidden"><Edit className="mr-2 h-4 w-4" /> Edit</DropdownMenuItem>
+            <DropdownMenuItem className="sm:hidden"><Eye className="mr-2 h-4 w-4" /> Preview</DropdownMenuItem>
+            <DropdownMenuItem><Download className="mr-2 h-4 w-4" /> Download</DropdownMenuItem>
+            <DropdownMenuItem><Copy className="mr-2 h-4 w-4" /> Duplicate</DropdownMenuItem>
+            <DropdownMenuSeparator />
+             <AlertDialogTrigger asChild>
+                <DropdownMenuItem className="text-destructive focus:text-destructive-foreground focus:bg-destructive">
+                    <Trash2 className="mr-2 h-4 w-4" /> Delete
+                </DropdownMenuItem>
+            </AlertDialogTrigger>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </Card>
+);
+
+
+// --- Main "My Resumes" Page Component ---
 const MyResumes = () => {
-  return <PlaceholderPage title="My Resumes" />;
+  const [resumes, setResumes] = useState<Resume[]>(dummyResumes);
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  
+  if (resumes.length === 0) {
+    return (
+        <div className="flex flex-col items-center justify-center h-[calc(100vh-200px)] text-center p-8">
+            <FileText className="w-16 h-16 text-muted-foreground mb-4" />
+            <h2 className="text-2xl font-bold mb-2">You haven’t created a resume yet.</h2>
+            <p className="text-muted-foreground mb-6 max-w-md">Get started by creating your first resume. It only takes a few minutes!</p>
+            <Button onClick={() => setResumes(dummyResumes)}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Create Your First Resume
+            </Button>
+        </div>
+    )
+  }
+
+  return (
+    <AlertDialog>
+      <div className="space-y-6">
+        <header className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+          <div>
+              <h1 className="text-3xl font-bold tracking-tight">My Resumes</h1>
+              <p className="text-muted-foreground">View, manage, and organize all your created resumes.</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button>
+              <PlusCircle className="mr-2 h-4 w-4" /> New Resume
+            </Button>
+          </div>
+        </header>
+
+        <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 p-4 border rounded-lg bg-card">
+          <div className="relative w-full sm:w-auto">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+            <Input placeholder="Search resumes..." className="pl-10 w-full sm:w-64" />
+          </div>
+          <div className="flex items-center gap-2">
+              <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                      <Button variant="outline">Sort by <ChevronDown className="ml-2 h-4 w-4" /></Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent>
+                      <DropdownMenuItem>Last Edited</DropdownMenuItem>
+                      <DropdownMenuItem>A-Z</DropdownMenuItem>
+                      <DropdownMenuItem>Created Date</DropdownMenuItem>
+                  </DropdownMenuContent>
+              </DropdownMenu>
+              <div className="flex items-center gap-1 p-1 rounded-md bg-muted">
+                  <Button variant={view === 'grid' ? 'secondary' : 'ghost'} size="icon" onClick={() => setView('grid')}><LayoutGrid className="h-4 w-4" /></Button>
+                  <Button variant={view === 'list' ? 'secondary' : 'ghost'} size="icon" onClick={() => setView('list')}><List className="h-4 w-4" /></Button>
+              </div>
+          </div>
+        </div>
+
+        <div className={cn("gap-6", view === 'grid' ? 'grid md:grid-cols-2 lg:grid-cols-3' : 'flex flex-col')}>
+          {resumes.map(resume =>
+            view === 'grid' 
+                ? <ResumeCard key={resume.title} resume={resume} /> 
+                : <ResumeListItem key={resume.title} resume={resume} />
+          )}
+        </div>
+        
+        <Pagination>
+          <PaginationContent>
+            <PaginationItem><PaginationPrevious href="#" /></PaginationItem>
+            <PaginationItem><PaginationLink href="#" isActive>1</PaginationLink></PaginationItem>
+            <PaginationItem><PaginationLink href="#">2</PaginationLink></PaginationItem>
+            <PaginationItem><PaginationLink href="#">3</PaginationLink></PaginationItem>
+            <PaginationItem><PaginationNext href="#" /></PaginationItem>
+          </PaginationContent>
+        </Pagination>
+      </div>
+
+       <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+          <AlertDialogDescription>
+            This action cannot be undone. This will permanently delete your
+            resume and remove your data from our servers.
+          </AlertDialogDescription>
+        </AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancel</AlertDialogCancel>
+          <AlertDialogAction className={buttonVariants({ variant: "destructive" })}>Delete</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  );
 };
 
 export default MyResumes;

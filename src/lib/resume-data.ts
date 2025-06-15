@@ -63,3 +63,25 @@ export const dummyResume: Resume = {
   certifications: [{ id: 'cuid5', name: 'React Advanced', source: 'Certification Body' }],
 };
 
+export const dummyResumes: Resume[] = [
+  { ...dummyResume, title: "Software Engineer Resume" },
+  {
+    ...dummyResume,
+    title: "Creative Director Portfolio",
+    tags: "Design, UI/UX, Leadership",
+    personalInfo: { ...dummyResume.personalInfo, name: "Alex Johnson", email: "alex.j@email.com" },
+    summary: "A creative UI/UX designer with a passion for building intuitive and beautiful user experiences, with over 10 years of experience leading design teams."
+  },
+  {
+    ...dummyResume,
+    title: "Resume for FinTech Startup",
+    tags: "Startup, Full-Stack, FinTech",
+  },
+  {
+    ...dummyResume,
+    title: "Junior Frontend Dev Application",
+    tags: "Junior, Frontend, React",
+    personalInfo: { ...dummyResume.personalInfo, name: "Maria Garcia", email: "maria.g@email.com" },
+    summary: "Eager junior developer looking for a challenging role in frontend development with a focus on React."
+  },
+];
