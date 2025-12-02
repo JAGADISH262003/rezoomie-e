@@ -1,10 +1,11 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Roboto+Mono:wght@400;700&family=Playfair+Display:wght@400;700&display=swap');
+/* Removed remote Google Fonts import to avoid network/privacy leak.
+   If you want custom fonts, host them locally or use a privacy-preserving font provider.
+   Fallback to system fonts for faster, private rendering. */
 
+/* @tailwind directives retained */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. */
 
 @layer base {
   :root {
@@ -53,33 +54,8 @@
     --popover-foreground: 220 15% 85%;
     --primary: 260 85% 70%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-    --accent: 180 85% 55%;
-    --accent-foreground: 0 0% 0%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 260 85% 70%;
-    --sidebar-background: 240 10% 12%;
-    --sidebar-foreground: 220 15% 85%;
-    --sidebar-primary: 260 85% 70%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 10% 18%;
-    --sidebar-accent-foreground: 220 15% 95%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 260 85% 70%;
   }
 
-  .dark .theme-violet { --primary: 260 85% 70%; --ring: 260 85% 70%; }
-  .dark .theme-rose { --primary: 350 92% 70%; --ring: 350 92% 70%; }
-  .dark .theme-emerald { --primary: 158 80% 53%; --ring: 158 80% 53%; }
-  .dark .theme-sky { --primary: 204 95% 63%; --ring: 204 95% 63%; }
-
-  /* Accessibility styles */
   .high-contrast {
     --background: 220 20% 100%;
     --foreground: 220 15% 5%;
@@ -91,22 +67,16 @@
     --border: 214.3 31.8% 75%;
   }
 
-  .dark.high-contrast {
-    --background: 240 10% 2%;
-    --foreground: 220 15% 98%;
-    --card: 240 10% 4%;
-    --card-foreground: 220 15% 98%;
-    --popover: 240 10% 4%;
-    --popover-foreground: 220 15% 98%;
-    --muted-foreground: 215 20.2% 80%;
-    --border: 217.2 32.6% 30%;
-  }
-
   .reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  /* Apply system font stack to avoid external network calls and improve privacy */
+  html, body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
   }
 }
 
