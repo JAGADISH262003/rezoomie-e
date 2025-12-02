@@ -13,6 +13,7 @@ import { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import PortfolioPreviewDialog from "@/components/PortfolioPreviewDialog";
 import { Button } from "@/components/ui/button";
+import { usePrompt } from "@/hooks/usePrompt";
 
 const PortfolioCreator = () => {
   const location = useLocation();
@@ -29,6 +30,11 @@ const PortfolioCreator = () => {
   const [previewLayout, setPreviewLayout] = useState(localStorage.getItem('app-preview-layout') || 'split');
   const [showPreview, setShowPreview] = useState(false);
   const portfolioData = methods.watch();
+
+  usePrompt(
+    "You have unsaved changes. Are you sure you want to leave?",
+    methods.formState.isDirty
+  );
 
   const onSubmit = (data: Portfolio) => {
     console.log("Portfolio data:", data);

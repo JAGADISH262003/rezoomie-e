@@ -9,19 +9,28 @@ import LivePreview from "@/components/resume-builder/LivePreview";
 import ActionBar from "@/components/resume-builder/ActionBar";
 import { ResizableHandle, ResizablePanel, ResizablePanelGroup } from "@/components/ui/resizable";
 import { useLocation } from "react-router-dom";
+import { useState } from "react";
+import { usePrompt } from "@/hooks/usePrompt";
 
 const ResumeBuilder = () => {
   const location = useLocation();
   const existingResume = location.state?.resume as Resume | undefined;
+  // If we have an existing resume from location state, use its ID. Otherwise, start with null (new resume).
+  const [resumeId, setResumeId] = useState<string | null>(existingResume?.id || null);
 
   const methods = useForm<Resume>({
     resolver: zodResolver(resumeSchema),
     defaultValues: existingResume || dummyResume,
   });
 
+  usePrompt(
+    "You have unsaved changes. Are you sure you want to leave?",
+    methods.formState.isDirty
+  );
+
   const onSubmit = (data: Resume) => {
-    console.log("Resume Saved:", data);
-    // Handle form submission
+    // The actual save logic is handled by ActionBar, but we keep this to satisfy the form handle
+    console.log("Form submitted locally:", data);
   };
 
   return (
@@ -61,7 +70,7 @@ const ResumeBuilder = () => {
             </ResizablePanel>
           </ResizablePanelGroup>
         </main>
-        <ActionBar />
+        <ActionBar resumeId={resumeId} setResumeId={setResumeId} />
       </form>
     </FormProvider>
   );
