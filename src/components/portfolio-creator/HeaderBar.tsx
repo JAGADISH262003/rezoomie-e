@@ -18,7 +18,7 @@ interface HeaderBarProps {
 }
 
 const HeaderBar = ({ portfolioId, setPortfolioId, setIsPublished }: HeaderBarProps) => {
-  const { watch, handleSubmit, formState: { isSubmitting } } = useFormContext<Portfolio>();
+  const { watch, handleSubmit, reset, formState: { isSubmitting } } = useFormContext<Portfolio>();
   const portfolioData = watch();
 
   const onSave = async (data: Portfolio, status: 'Draft' | 'Published') => {
@@ -73,6 +73,9 @@ const HeaderBar = ({ portfolioId, setPortfolioId, setIsPublished }: HeaderBarPro
             },
         }),
       });
+
+      reset(data); // Reset dirty flag
+
       setPortfolioId(result.data.id);
       if (status === 'Published') {
         setIsPublished(true);

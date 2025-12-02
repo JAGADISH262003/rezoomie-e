@@ -8,14 +8,17 @@ import { useState } from "react";
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { supabase } from "@/integrations/supabase/client";
-import { useNavigate } from "react-router-dom";
 
 
-const ActionBar = () => {
+interface ActionBarProps {
+  resumeId: string | null;
+  setResumeId: (id: string | null) => void;
+}
+
+const ActionBar = ({ resumeId, setResumeId }: ActionBarProps) => {
   const { handleSubmit, reset, getValues, formState: { isSubmitting } } = useFormContext<Resume>();
   const { toast } = useToast();
   const [isSharing, setIsSharing] = useState(false);
-  const navigate = useNavigate();
 
   const onSave = async (data: Resume) => {
     const { data: { user } } = await supabase.auth.getUser();
@@ -29,17 +32,33 @@ const ActionBar = () => {
       return;
     }
 
-    const { error } = await supabase
-      .from("resumes")
-      .insert({
-        user_id: user.id,
-        title: data.title,
-        data: data as any,
-        status: 'draft',
-      });
+    const resumePayload = {
+      user_id: user.id,
+      title: data.title,
+      data: data as any,
+      status: 'draft',
+    };
 
-    if (error) {
-      console.error("Error saving resume:", error);
+    let result;
+    if (resumeId) {
+      // Update existing
+      result = await supabase
+        .from("resumes")
+        .update(resumePayload)
+        .eq('id', resumeId)
+        .select()
+        .single();
+    } else {
+      // Insert new
+      result = await supabase
+        .from("resumes")
+        .insert(resumePayload)
+        .select()
+        .single();
+    }
+
+    if (result.error) {
+      console.error("Error saving resume:", result.error);
       toast({
         variant: "destructive",
         title: "Save Failed",
@@ -50,7 +69,13 @@ const ActionBar = () => {
         title: "Resume Saved!",
         description: "Your resume has been successfully saved.",
       });
-      navigate('/collection');
+      // Reset isDirty flag by resetting form with current values
+      reset(data);
+
+      // Update the ID so subsequent saves are updates
+      if (result.data) {
+        setResumeId(result.data.id);
+      }
     }
   };
 
@@ -110,9 +135,15 @@ const ActionBar = () => {
     }
 
     try {
-        const canvas = await html2canvas(resumeElement, { scale: 2, useCORS: true });
+        const canvas = await html2canvas(resumeElement, {
+            scale: 2, // Higher scale for better quality
+            useCORS: true,
+            logging: false,
+            allowTaint: true,
+            backgroundColor: '#ffffff' // Ensure white background
+        });
         
-        // A4 page size in points (width, height)
+        // A4 page size in points (width, height) at 72dpi
         const a4Width = 595.28;
         const a4Height = 841.89;
         
@@ -123,9 +154,20 @@ const ActionBar = () => {
         let pdfWidth = a4Width;
         let pdfHeight = a4Width / canvasAspectRatio;
 
+        // If the content is taller than A4, we might need multiple pages or scale down.
+        // For now, let's scale to fit if it's slightly larger, or just let it be if we want single page.
+        // But usually resumes are preferred single page or strictly paginated.
+        // Here we scale to fit width.
+
         if (pdfHeight > a4Height) {
-            pdfHeight = a4Height;
-            pdfWidth = a4Height * canvasAspectRatio;
+             // If height exceeds A4, we scale down to fit height as well?
+             // Or we just let it spill to next page?
+             // Simple approach: Scale to fit the page entirely if it overflows.
+             const heightRatio = a4Height / pdfHeight;
+             if (heightRatio < 1) {
+                 pdfWidth = pdfWidth * heightRatio;
+                 pdfHeight = pdfHeight * heightRatio;
+             }
         }
 
         const pdf = new jsPDF({
@@ -135,9 +177,10 @@ const ActionBar = () => {
         });
         
         const xOffset = (a4Width - pdfWidth) / 2;
-        const yOffset = 0;
+        // Center vertically if it's smaller than page, or start at top
+        const yOffset = (pdfHeight < a4Height) ? (a4Height - pdfHeight) / 2 : 0;
         
-        pdf.addImage(canvas.toDataURL('image/png'), 'PNG', xOffset, yOffset, pdfWidth, pdfHeight);
+        pdf.addImage(canvas.toDataURL('image/png', 1.0), 'PNG', xOffset, yOffset, pdfWidth, pdfHeight);
         const pdfBlob = pdf.output('blob');
         const resumeTitle = getValues('title') || 'resume';
         const fileName = `${resumeTitle.replace(/\s/g, '_')}.pdf`;
